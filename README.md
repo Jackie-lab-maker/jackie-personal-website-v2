@@ -10,18 +10,6 @@
 >
 > ---
 >
-> ## Tech Stack
->
-> - **Framework:** Next.js 14 (App Router)
-> - - **Language:** TypeScript
->   - - **Styling:** Tailwind CSS
->     - - **UI Components:** shadcn/ui (Radix UI primitives)
->       - - **Package Manager:** pnpm
->         - - **Deployment:** Vercel
->           - - **Dev Tool:** v0 by Vercel
->            
->             - ---
->
 > ## Repository Structure
 >
 > ```
