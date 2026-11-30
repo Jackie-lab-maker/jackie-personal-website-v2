@@ -48,18 +48,6 @@
 > ```
 >
 > ---
->
-> ## Portfolio Sections
->
-> - **Hero** - Introduction and name banner
-> - - **About** - Personal background and engineering focus
->   - - **Experience** - Internship history (OPmobility, Chart Industries)
->     - - **Projects** - Engineering projects (Quad-X-Cage, KUKA.Sim, Triflex, Cryogenics, Tooling, WATFlight)
->       - - **Design Team** - Student team involvement at UW
->         - - **Education** - University of Waterloo MechE program
->           - - **Skills** - CAD, programming, simulation, manufacturing
->             - - **Contact** - LinkedIn, GitHub, email
->              
 >               - ---
 >
 > ## Getting Started
