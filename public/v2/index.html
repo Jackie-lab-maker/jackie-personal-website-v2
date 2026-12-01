@@ -64,6 +64,7 @@
   .pills { display: flex; margin-right: -8px; }
   .pills a { padding: 4px 8px; border-radius: 999px; font-size: 14px; color: var(--muted); }
   .pills a.on { background: var(--pill); color: var(--fg); }
+  .pills a:hover { color: var(--fg); }
 
   main { flex: 1; }
   section { margin-bottom: 48px; }
@@ -118,6 +119,15 @@
   .edu-sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
   .edu-desc { color: var(--soft); font-size: 14px; margin-top: 8px; line-height: 1.6; }
 
+  /* ── Contact ── */
+  .contact-list { display: flex; flex-wrap: wrap; gap: 6px 20px; list-style: none; font-size: 14px; color: var(--soft); }
+  .contact-list + .contact-list { margin-top: 10px; }
+  .contact-list a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+  .contact-list a:hover, .contact-qr summary:hover { color: var(--fg); }
+  .contact-qr { margin-top: 10px; font-size: 14px; color: var(--muted); }
+  .contact-qr summary { width: fit-content; cursor: pointer; }
+  .contact-qr img { display: block; width: 180px; max-width: 100%; height: auto; margin-top: 8px; border-radius: 8px; }
+
   /* ── Footer + watermark ── */
   footer { padding-top: 32px; border-top: 1px solid var(--line); }
   .foot { position: relative; overflow: hidden; padding-bottom: 64px; }
@@ -152,6 +162,8 @@
 
   @media (max-width: 640px) {
     .wrap { padding: 24px 20px 0; }
+    .head-row { flex-wrap: wrap; gap: 12px; }
+    .icons { gap: 12px; }
     .grid { grid-template-columns: 1fr; }
     .job-top { flex-direction: column; gap: 2px; }
     .bullets { margin-left: 0; }
@@ -176,6 +188,9 @@
         <a href="https://x.com/j66shao" target="_blank" rel="noopener noreferrer" aria-label="X">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
         </a>
+        <a href="https://www.instagram.com/jackieeeshao66" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+        </a>
         <span class="divider" aria-hidden="true"></span>
         <button id="theme" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
           <svg id="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
@@ -185,7 +200,7 @@
     </div>
     <div class="sub-row">
       <p class="tagline">mechanical eng @ <a href="https://uwaterloo.ca/" target="_blank" rel="noopener noreferrer"><img src="/v2/assets/uw-crest.svg" alt="University of Waterloo" class="uw-crest"><span>uwaterloo</span></a></p>
-      <nav class="pills" aria-label="Pages"><a href="#" class="on" aria-current="page">about</a></nav>
+      <nav class="pills" aria-label="Page navigation"><a href="#" class="on" aria-current="page">about</a><a href="#contact">contact</a></nav>
     </div>
   </header>
 
@@ -209,6 +224,24 @@
         </div>
         <div class="edu-sub">Bachelor of Applied Science, Mechanical Engineering</div>
       </div>
+    </section>
+    <section id="contact" aria-labelledby="contact-h">
+      <h2 id="contact-h" class="spaced">contact</h2>
+      <ul class="contact-list" aria-label="Contact details">
+        <li><a href="mailto:j66shao@uwaterloo.ca">j66shao@uwaterloo.ca</a></li>
+        <li><a href="tel:+15145628684">+1 514-562-8684</a></li>
+        <li>Waterloo, Ontario</li>
+      </ul>
+      <ul class="contact-list" aria-label="Social profiles">
+        <li><a href="https://www.linkedin.com/in/jingkai-shao3/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+        <li><a href="https://github.com/Jackie-lab-maker" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        <li><a href="https://www.instagram.com/jackieeeshao66" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+        <li><a href="https://x.com/j66shao" target="_blank" rel="noopener noreferrer">X</a></li>
+      </ul>
+      <details class="contact-qr">
+        <summary>Instagram QR code</summary>
+        <img src="/v2/assets/instagram-qr.png" alt="Instagram QR code for @jackieeeshao66" loading="lazy">
+      </details>
     </section>
   </main>
 
