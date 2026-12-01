@@ -87,6 +87,7 @@
   .dates { color: var(--muted); opacity: .8; font-size: 14px; white-space: nowrap; flex-shrink: 0; }
   .role { color: var(--muted); font-size: 14px; margin-top: 4px; }
   .summary { color: var(--soft); font-size: 14px; margin-top: 8px; line-height: 1.6; }
+  .job > .summary { margin: 0 0 0 72px; }
   .summary a { text-decoration: underline; text-underline-offset: 3px; }
   .bullets-wrap { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .3s ease, opacity .3s ease; }
   .job.open .bullets-wrap { grid-template-rows: 1fr; opacity: 1; }
@@ -285,8 +286,9 @@
   const WORK = [
     { name: "WATonomous", role: "member of technical staff", dates: "Dec 2026 – Present",
       logo: { src: "watonomous-logo.png", pad: true, bg: "#000" },
-      summary: `building Canada’s first undergrad humanoid – <a href="https://www.watonomous.ca/projects/humanoid" target="_blank" rel="noopener noreferrer">Pioneer</a>`,
-      bullets: [] },
+      summary: "building Canada’s first undergrad humanoid –",
+      summaryLink: { href: "https://www.watonomous.ca/projects/humanoid", label: "Pioneer" },
+      bullets: ["incoming..."] },
     { name: "Micron Technology", role: "member of technical staff", dates: "Sep 2026 – Present",
       logo: { src: "micron-logo.jpg" },
       summary: "humanoid robotics research at the SMAI and Physical Automation team",
@@ -430,9 +432,10 @@
             <span class="dates">${w.dates}</span>
           </div>
           <p class="role">${w.role}</p>
-          ${w.summary ? `<p class="summary">${w.summary}</p>` : ""}
+          ${w.summary && !w.summaryLink ? `<p class="summary">${w.summary}</p>` : ""}
         </div>
       </${rowTag}>
+      ${w.summaryLink ? `<p class="summary">${w.summary} <a href="${w.summaryLink.href}" target="_blank" rel="noopener noreferrer">${w.summaryLink.label}</a></p>` : ""}
       ${expandable ? `<div class="bullets-wrap"><ul class="bullets" id="b-${i}">${w.bullets.map(b => `<li><span>${b}</span></li>`).join("")}</ul></div>` : ""}
     </div>`;
   }).join("");
