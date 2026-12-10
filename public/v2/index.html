@@ -284,24 +284,29 @@
 
   // ── Work (from the resume data and bio on the current site) ──
   const WORK = [
+    { name: "Hacker Fab", role: "mechanical subteam member", dates: "Dec 2026 – Present",
+      logo: { src: "hacker-fab-logo.jpeg" },
+      summary: "building low-cost semiconductor equipment",
+      bullets: ["Incoming"] },
     { name: "WATonomous", role: "member of technical staff", dates: "Dec 2026 – Present",
       logo: { src: "watonomous-logo.png", pad: true, bg: "#000" },
       summary: "building Canada’s first undergrad humanoid –",
       summaryLink: { href: "https://www.watonomous.ca/projects/humanoid", label: "Pioneer" },
-      bullets: ["incoming..."] },
-    { name: "Micron Technology", role: "member of technical staff", dates: "Sep 2026 – Present",
-      logo: { src: "micron-logo.jpg" },
-      summary: "humanoid robotics research at the SMAI and Physical Automation team",
-      bullets: ["Building <b>micronbot</b>, a dual-arm mobile robot for the SMAI and Physical Automation team, adapted from the open-source AlohaMini."] },
+      bullets: ["Incoming"] },
     { name: "WATFlight", role: "co-founder & team director", dates: "Apr 2026 – Present",
-      logo: { src: "watflight-logo.png", bg: "#000" },
+      logo: { src: "watflight-logo-square.png", bg: "#000" },
       summary: "sustainable aerial robotics research-focused design team",
       bullets: ["Leading <b>GV-01</b>, the team's sustainable aerial robotics platform, now at the Engineering Design Specification stage."] },
-    { name: "Waterloo AeroSoc", role: "interim president", dates: "Oct 2026 – Present",
+    { name: "Waterloo AeroSoc", role: "founding president", dates: "Oct 2026 – Present",
       logo: { src: "aerosoc-logo.png", bg: "#fbf5e9" },
       summary: "connecting Waterloo undergraduates passionate about aerospace to the industry",
       bullets: ["Connect Waterloo undergraduates passionate about <b>aerospace</b> with the industry.",
-                "Lead the executive team as interim president, building the society's <b>industry connections</b> and student community."] },
+                "Lead the executive team as founding president, building the society's <b>industry connections</b> and student community."] },
+    { name: "Micron Technology", role: "member of technical staff", dates: "Sep 2026 – Dec 2026",
+      logo: { src: "micron-logo.jpg" },
+      summary: "robotics research with the Physical Automation team and NVIDIA Robotics",
+      bullets: ["Building <b>micronbot</b>, a dual-arm mobile robot for the SMAI and Physical Automation team.",
+                "Drove deployment readiness for a humanoid robotics program by coordinating engineering milestones and tracking integration risks."] },
     { name: "OPmobility", role: "technical program manager", dates: "Apr 2026 – May 2026",
       logo: { src: "opmobility-logo-white.png", pad: true, bg: "#0b1f4b" },
       summary: "managing the BMW iX5 and Hyundai NEXO projects",
@@ -339,18 +344,16 @@
     {
       slug: "micronbot", title: "micronbot", tag: "in progress",
       card: { img: "micronbot-banner.jpg", overlay: "micron-logo-white.svg" },
-      summary: "dual-arm mobile robot for Micron's SMAI and Physical Automation team, adapted from the open-source AlohaMini.",
-      link: "https://github.com/liyiteng/AlohaMini/tree/main/software",
+      summary: "dual-arm mobile robot for Micron's SMAI and Physical Automation team.",
       body: `
-        <p>A dual-arm mobile robot for Micron's SMAI and Physical Automation team, built by modifying the open-source AlohaMini platform for use on a factory floor rather than its original teleoperation and research use case.</p>
+        <p>A dual-arm mobile robot for Micron's SMAI and Physical Automation team, designed for use on a factory floor.</p>
         <h3>Where it's going</h3>
-        <p>Intended for the warehouse and the CR1, CR2, CR3 and Post Electrical sections of Micron's assembly and testing production line in MXA. Work in progress: adapting the AlohaMini hardware and its LeRobot-based software stack (dual-arm manipulation) to these areas. The specific use case is still being defined.</p>
-        <h3>Base platform</h3>
-        <p>Built on <a href="https://github.com/liyiteng/AlohaMini/tree/main/software" target="_blank" rel="noopener noreferrer">AlohaMini</a> by Li Yiteng and Wu Zhiyong, an open-source dual-arm mobile robot with a motorized lift, released under the Apache-2.0 License.</p>
-        ${fig("alohamini-base.png", "The AlohaMini base platform", "light")}`
+        <p>Intended for the warehouse and the CR1, CR2, CR3 and Post Electrical sections of Micron's assembly and testing production line in MXA. The specific use case is still being defined.</p>
+        <h3>References</h3>
+        <p><a href="https://github.com/liyiteng/AlohaMini/tree/main/software" target="_blank" rel="noopener noreferrer">AlohaMini on GitHub</a></p>`
     },
     {
-      slug: "gv-01", title: "GV-01", tag: "in progress",
+      slug: "gv-01", title: "GV-01 Fuel Cell Electric Aircraft", tag: "in progress",
       card: { img: "gv01-concept-poster.jpg" },
       summary: "WATFlight's sustainable aviation vehicle, at the Engineering Design Specification stage.",
       body: `
@@ -362,8 +365,16 @@
         ${vid("gv01-concept.mp4", "gv01-concept-poster.jpg", "A 3D simulation of a fuel-cell electric fixed-wing UAV built around a Type 4 hydrogen tank")}`
     },
     {
+      slug: "gv-00", title: "GV-00 Aerial Vehicle Platform", tag: "joint research",
+      card: { img: "watflight-resl.svg", alt: "WATFlight × RESL" },
+      summary: "An aerial vehicle platform for MATSEC, a research project collaboration between WATFlight and RESL.",
+      body: `
+        <p>WATFlight is collaborating with the Real-Time Embedded Systems Lab (RESL) at the University of Waterloo to develop GV-00 for the MATSEC project.</p>
+        <figure><img src="${A("watflight-resl.svg")}" alt="WATFlight × RESL joint research partnership"></figure>`
+    },
+    {
       slug: "collaborative-robotic-arm", title: "Collaborative Robotic Arm", tag: "2026",
-      card: { img: "toyota-poster.jpg" },
+      card: { img: "toyota-cover.webp" },
       summary: "vision-guided pick-and-place Dobot arm with hand-gesture control, built in 3 days.",
       link: "https://github.com/HurayrahB/Toyota-Innovation-Challenge",
       body: `
@@ -380,11 +391,14 @@
         <h3>The build</h3>
         ${fig("toyota-gripper-and-targets.jpg", "The gripper and its targets: red velcro tags and 3D-printed brake calipers")}
         ${fig("toyota-camera-mount.jpg", "The camera mount holding the vision system above the workspace")}
-        <p class="meta">Woojae Kim · Hurayrah Butt · Jingkai (Jackie) Shao · Python · OpenCV · MediaPipe · Dobot Magician</p>`
+        <p class="meta">Python · OpenCV · MediaPipe · Dobot Magician</p>
+        <h3>References</h3>
+        <p><a href="https://github.com/HurayrahB/Toyota-Innovation-Challenge" target="_blank" rel="noopener noreferrer">Toyota Innovation Challenge repository on GitHub</a></p>
+        <p><strong>Project collaborators</strong><br>Woojae Kim · Hurayrah Butt · Jingkai (Jackie) Shao · Shaofu Wang</p>`
     },
     {
       slug: "cryogenics-systems-modeling", title: "Cryogenics Systems Modeling", tag: "2026",
-      card: { img: "cryo-poster.jpg" },
+      card: { img: "cryo-cover.webp" },
       summary: "3D models of LNG and bulk cryogenic tanks, plus a TRIFLEX pipe stress analysis.",
       body: `
         <p>Cryogenic storage design and analysis work from an internship at Chart Industries, now part of Baker Hughes.</p>
@@ -402,7 +416,7 @@
     },
     {
       slug: "design-of-tooling", title: "Design of Tooling", tag: "2025",
-      card: { img: "tooling-poster.jpg" },
+      card: { img: "tooling-cover.webp" },
       summary: "spring-loaded jig and single-motion fixture in SolidWorks, cutting manufacturing cost by 10%.",
       body: `
         <p>A jig and a fixture for the University of Waterloo Engineering Workshop, made to improve accuracy and repeatability in the machine shop. A jig guides the cutting tool, a fixture holds the workpiece in place.</p>
