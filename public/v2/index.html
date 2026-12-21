@@ -147,6 +147,7 @@
   .panel-body { overflow-y: auto; padding: 22px 28px 32px; color: var(--soft); font-size: 15px; line-height: 1.7; }
   .panel-body > * + * { margin-top: 14px; }
   .panel-body h3 { color: var(--fg); font-size: 20px; font-weight: 600; margin-top: 28px; }
+  .panel-body h4 { color: var(--fg); font-size: 16px; font-weight: 600; margin-top: 24px; }
   .panel-body figure { margin-top: 18px; }
   .panel-body figcaption { font-style: italic; color: var(--soft); margin-bottom: 10px; }
   .panel-body figure img, .panel-body figure video { display: block; width: 100%; border-radius: 10px; border: 1px solid var(--card-line); background: #000; }
@@ -341,8 +342,31 @@
         <p>A dual-arm mobile robot for Micron's SMAI and Physical Automation team, designed for use on a factory floor.</p>
         <h3>Where it's going</h3>
         <p>Intended for the warehouse and the CR1, CR2, CR3 and Post Electrical sections of Micron's assembly and testing production line in MXA. The specific use case is still being defined.</p>
+        <h3>Hardware</h3>
+        <p>MicronBot combines a three-wheel omnidirectional mobile base, a vertically adjustable shoulder assembly and two AM-ARM200 follower arms. A Raspberry Pi 5 on the robot handles the onboard hardware interface, while a separate workstation connects to the leader arms for teleoperation.</p>
+        <h4>Mobile base</h4>
+        <p>Three 127 mm omni wheels, each driven by a 12 V Feetech STS-3215 servo, enable planar movement. The chassis consists of three interlocking printed segments reinforced by frame joiners, epoxy and steel dowel pins. Integrated cable channels carry the servo wiring through the central tower.</p>
+        ${fig("micronbot-chassis-joined-frame.jpg", "Joined chassis segments with integrated wheel and cable channels.")}
+        <h4>Vertical lift and shoulder assembly</h4>
+        <p>A rack-and-pinion lift changes the working height of both arms. An STS-3095 servo drives the lift gear, with a rated torque of 95 kg·cm. Eight track bearings guide the shoulder block along the tower. A 20 × 40 mm aluminum crossbar reinforces the T-frame that supports the arms.</p>
+        ${fig("micronbot-shoulder-block-on-tower.jpg", "Shoulder lift block and T-frame installed on the vertical tower.")}
+        <h4>MicronArm</h4>
+        <p>The AM-ARM200 follower arm has six motion degrees of freedom plus gripper actuation, a documented reach of 52 cm and a nominal payload of 1 kg. Each follower uses seven bus servos, with STS-3095 and STS-3215 actuators, and includes a wrist-mounted camera. Two corresponding leader arms provide the joint-position inputs for teleoperation.</p>
+        ${fig("micronbot-30-follower-arm-complete.jpg", "Completed MicronArm follower with wrist camera and gripper.")}
+        ${fig("micronbot-follower-arms-mounted.jpg", "Left and right follower arms mounted to the shoulder T-frame.")}
+        <h4>Compute, sensing and power</h4>
+        <p>The onboard Raspberry Pi 5 connects to the arm and base servo controllers and USB cameras. The documented sensor configuration includes front, rear and chest cameras plus one camera on each wrist. Two 12 V battery packs separate arm power from compute power, with a 12 V to 5 V buck converter supplying the Pi. Cable sleeves and sufficient slack accommodate vertical shoulder movement.</p>
+        ${fig("micronbot-compute-power-rear-bay.jpg", "Rear compartment for compute, power electronics and battery packs.")}
+        <h4>Manufacturing and assembly</h4>
+        <p>The mechanical parts are sized for FDM printing on a Bambu P2S-class printer. The print guide specifies four to six wall loops and 15–25% infill, with six walls recommended for load-bearing components. Metal pins and the aluminum crossbar are specified for the final load-bearing structure.</p>
+        ${fig("micronbot-bambu-studio-plate-layout.jpg", "Bambu Studio build-plate layout for the mobile base components.")}
+        <p>The repository includes the full bill of materials, print files, assembly guides and URDF models for MicronBot and MicronBot Pro. Single-arm teleoperation has been verified, and integration of the complete mobile robot is in progress.</p>
         <h3>References</h3>
-        <p><a href="https://github.com/liyiteng/AlohaMini/tree/main/software" target="_blank" rel="noopener noreferrer">AlohaMini on GitHub</a></p>`
+        <ul>
+          <li><a href="https://github.com/Jackie-lab-maker/micronbot" target="_blank" rel="noopener noreferrer">MicronBot — GitHub repository</a></li>
+          <li><a href="https://github.com/Jackie-lab-maker/micronbot/tree/main/hardware" target="_blank" rel="noopener noreferrer">Hardware documentation and design files</a></li>
+          <li><a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/docs/BOM.md" target="_blank" rel="noopener noreferrer">Bill of materials</a></li>
+        </ul>`
     },
     {
       slug: "gv-01", title: "GV-01 Fuel Cell Electric Aircraft", tag: "in progress",
