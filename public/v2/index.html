@@ -106,8 +106,8 @@
   .shot.white { background: #fff; }
   .shot.black { background: #000; }
   .shot.contain img { object-fit: contain; padding: 16px; }
-  .shot .overlay { position: absolute; inset: 6% auto auto 5%; width: 33%; }
-  .shot .overlay img { width: 100%; height: auto; object-fit: contain; padding: 0; }
+  .shot .overlay { position: absolute; inset: 0; display: grid; place-items: center; }
+  .shot .overlay img { width: 55%; height: auto; object-fit: contain; padding: 0; }
   .card-body { padding: 16px; }
   .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
   .card-title { font-weight: 600; font-size: 14px; }
@@ -307,7 +307,7 @@
 
 <script>
   // Photos and videos already in public/images are reused; files new to this site live in /v2/assets
-  const SHARED = {"alohamini-base.png":"micron-humanoid-robot/alohamini-base.png","baker-hughes-logo.jpg":"chart-industries/baker-hughes-logo.jpg","gv01-concept-poster.jpg":"watflight-gv-01/concept-demo-poster.jpg","gv01-concept.mp4":"watflight-gv-01/concept-demo.mp4","micron-logo-white.svg":"micron-logo/micron-logo-white.svg","toyota-camera-mount.jpg":"toyota-innovation-challenge/camera-mount.jpg","toyota-demo-poster.jpg":"toyota-innovation-challenge/demo-poster.jpg","toyota-gesture.mp4":"toyota-innovation-challenge/demo.mp4","toyota-gripper-and-targets.jpg":"toyota-innovation-challenge/gripper-and-targets.jpg","toyota-hand-slowdown.jpg":"toyota-innovation-challenge/hand-slowdown.jpg","toyota-pick-and-place-poster.jpg":"toyota-innovation-challenge/pick-and-place-poster.jpg","toyota-pick-and-place.mp4":"toyota-innovation-challenge/pick-and-place-demo.mp4","cryo-bulk-external-pipelines-1.png":"cryogenics-systems-modeling/bulk-external-pipelines-1.png","cryo-bulk-isometric-view.png":"cryogenics-systems-modeling/bulk-isometric-view.png","cryo-bulk-section-view.png":"cryogenics-systems-modeling/bulk-section-view.png","cryo-lng-isometric-view-2.png":"cryogenics-systems-modeling/lng-isometric-view-2.png","cryo-triflex-calc-conditions.png":"cryogenics-systems-modeling/triflex-calc-conditions.png","cryo-triflex-pipe-modeling.png":"cryogenics-systems-modeling/triflex-pipe-modeling.png","tooling-fixture-assembled.jpg":"design-of-tooling/fixture-assembled.jpg","tooling-fixture-detail.jpg":"design-of-tooling/fixture-detail.jpg","tooling-jig-assembled.jpg":"design-of-tooling/jig-assembled.jpg","tooling-jig-detail.jpg":"design-of-tooling/jig-detail.jpg"};
+  const SHARED = {"alohamini-base.png":"micron-humanoid-robot/alohamini-base.png","baker-hughes-logo.jpg":"chart-industries/baker-hughes-logo.jpg","gv01-concept-poster.jpg":"watflight-gv-01/concept-demo-poster.jpg","gv01-concept.mp4":"watflight-gv-01/concept-demo.mp4","micron-logo-white.svg":"micron-logo/micron-logo-white.svg","micronbot-banner.jpg":"micron-humanoid-robot/banner-bg.jpg","toyota-camera-mount.jpg":"toyota-innovation-challenge/camera-mount.jpg","toyota-demo-poster.jpg":"toyota-innovation-challenge/demo-poster.jpg","toyota-gesture.mp4":"toyota-innovation-challenge/demo.mp4","toyota-gripper-and-targets.jpg":"toyota-innovation-challenge/gripper-and-targets.jpg","toyota-hand-slowdown.jpg":"toyota-innovation-challenge/hand-slowdown.jpg","toyota-pick-and-place-poster.jpg":"toyota-innovation-challenge/pick-and-place-poster.jpg","toyota-pick-and-place.mp4":"toyota-innovation-challenge/pick-and-place-demo.mp4","cryo-bulk-external-pipelines-1.png":"cryogenics-systems-modeling/bulk-external-pipelines-1.png","cryo-bulk-isometric-view.png":"cryogenics-systems-modeling/bulk-isometric-view.png","cryo-bulk-section-view.png":"cryogenics-systems-modeling/bulk-section-view.png","cryo-lng-isometric-view-2.png":"cryogenics-systems-modeling/lng-isometric-view-2.png","cryo-triflex-calc-conditions.png":"cryogenics-systems-modeling/triflex-calc-conditions.png","cryo-triflex-pipe-modeling.png":"cryogenics-systems-modeling/triflex-pipe-modeling.png","tooling-fixture-assembled.jpg":"design-of-tooling/fixture-assembled.jpg","tooling-fixture-detail.jpg":"design-of-tooling/fixture-detail.jpg","tooling-jig-assembled.jpg":"design-of-tooling/jig-assembled.jpg","tooling-jig-detail.jpg":"design-of-tooling/jig-detail.jpg"};
   const A = f => SHARED[f] ? "/images/" + SHARED[f] : "/v2/assets/" + f;
   const fig = (src, caption, cls = "") => `<figure>${caption ? `<figcaption>${caption}</figcaption>` : ""}<img src="${A(src)}" alt="${caption || ""}" class="${cls}" loading="lazy"></figure>`;
   const assemblyFigure = (part, name) => {
@@ -383,7 +383,7 @@
     },
     {
       slug: "micronbot", title: "micronbot", tag: "in progress",
-      card: { img: "micronbot-cover.webp", alt: "MicronBot dual-arm robot in a lab, AI visualization", overlay: "micron-logo-white.svg" },
+      card: { img: "micronbot-banner.jpg", overlay: "micron-logo-white.svg" },
       summary: "dual-arm mobile robot for Micron's SMAI and Physical Automation team.",
       body: String.raw`
         <p>A dual-arm mobile robot for Micron's SMAI and Physical Automation team, designed for use on a factory floor.</p>
