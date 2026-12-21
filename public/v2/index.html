@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/v2/assets/katex/katex.min.css">
 <style>
   :root {
     --bg: #ffffff;
@@ -151,7 +152,17 @@
   .panel-body .derivation { border-left: 2px solid var(--card-line); padding: 2px 0 2px 14px; }
   .derivation > * + * { margin-top: 10px; }
   .derivation summary { font-weight: 500; color: var(--fg); cursor: pointer; }
-  .panel-body .formula { font: 1.06rem/1.65 Georgia, serif; color: var(--fg); background: var(--tile); padding: 10px 14px; border-radius: 8px; }
+  .panel-body .formula {
+    container-type: inline-size;
+    background: var(--tile);
+    color: var(--fg);
+    padding: 14px 10px;
+    border-radius: 8px;
+    overflow-x: auto;
+  }
+  .formula .katex-display { margin: 0; width: max-content; min-width: 100%; }
+  .formula .katex { font-size: clamp(13px, 5.5cqi, 18px); }
+  .tex .katex { font-size: 1.08em; }
   .panel-body .parts-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .parts-pair img { aspect-ratio: 4/3; object-fit: cover; }
   .panel-body .parts-pair figure { margin: 0; }
@@ -359,7 +370,7 @@
       slug: "micronbot", title: "micronbot", tag: "in progress",
       card: { img: "micronbot-cover.webp", alt: "MicronBot dual-arm robot in a lab, AI visualization", overlay: "micron-logo-white.svg" },
       summary: "dual-arm mobile robot for Micron's SMAI and Physical Automation team.",
-      body: `
+      body: String.raw`
         <p>A dual-arm mobile robot for Micron's SMAI and Physical Automation team, designed for use on a factory floor.</p>
         <h3>Where it's going</h3>
         <p>Intended for the warehouse and the CR1, CR2, CR3 and Post Electrical sections of Micron's assembly and testing production line.</p>
@@ -384,11 +395,11 @@
           <figure><img src="/v2/assets/micronbot-omni-wheel-hardware.jpg" loading="lazy" alt="Ribbed rollers around the wheel beside the axles and bearings"><figcaption>The motor turns the hub. The rollers let the wheel move parallel to its axle.</figcaption></figure>
           <figure><img src="/v2/assets/micronbot-wheel-servo-id-layout.jpg" loading="lazy" alt="Triangular chassis with wheel servos labeled 8, 9 and 10"><figcaption>The three servo mounts set the wheel directions about 120° apart.</figcaption></figure>
         </div>
-        <p>The 127 mm wheels have a rolling radius <i>r</i> of 63.5 mm. The three wheel centers in the robot model lie 154.0, 153.0 and 151.8 mm from the origin. The calculations below use a symmetric layout with <i>L</i> = 153 mm.</p>
+        <p>The 127 mm wheels have a rolling radius <span class="tex">r</span> of 63.5 mm. The three wheel centers in the robot model lie 154.0, 153.0 and 151.8 mm from the origin. The calculations below use a symmetric layout with <span class="tex">L = 153\,\mathrm{mm}</span>.</p>
         <figure><a href="/v2/assets/micronbot-omni-kinematics.webp" target="_blank" rel="noopener noreferrer"><img src="/v2/assets/micronbot-omni-kinematics.webp" class="light" loading="lazy" alt="Top view with positive wheel tangents, body axes and the triangular support area"></a></figure>
         <p><b>From chassis motion to wheel speed.</b> At a wheel center, the base’s translation adds to the velocity from turning. Project that sum onto the blue drive arrow. With no slip along that arrow, the result equals the rim speed.</p>
-        <p class="formula">rωᵢ = −v<sub>x</sub> sin θᵢ + v<sub>y</sub> cos θᵢ + LΩ</p>
-        <p>θᵢ measures the wheel’s position counterclockwise from +x. Ω is the chassis yaw rate and ωᵢ is the wheel’s angular speed. For a 0.30 m/s slide along +x, wheel 2 turns at 45.1 rpm. Wheels 1 and 3 each turn at 22.6 rpm in reverse.</p>
+        <div class="formula">r\omega_i = -v_x\sin\theta_i + v_y\cos\theta_i + L\Omega</div>
+        <p><span class="tex">\theta_i</span> measures the wheel’s position counterclockwise from <span class="tex">+x</span>. <span class="tex">\Omega</span> is the chassis yaw rate and <span class="tex">\omega_i</span> is the wheel’s angular speed. For a 0.30 m/s slide along <span class="tex">+x</span>, wheel 2 turns at 45.1 rpm. Wheels 1 and 3 each turn at 22.6 rpm in reverse.</p>
         <section class="wheel-model" aria-label="Ideal three-wheel kinematics calculator">
           <header><b>Wheel speeds</b><button type="button">Reset</button></header>
           <label>X velocity <output></output><input aria-label="X velocity in meters per second" data-unit="m/s" type="range" min="-0.5" max="0.5" step="0.01" value="0.30"></label>
@@ -403,19 +414,36 @@
         </section>
         <details class="derivation">
           <summary>Derive the 120° layout and check the wheel size</summary>
-          <p>At position (xᵢ, yᵢ), rotation adds (−Ωyᵢ, Ωxᵢ) to the velocity. Taking the dot product with the unit tangent (−sin θᵢ, cos θᵢ) gives the rim-speed equation. With wheel angles 150°, −90° and 30°, the three equations become</p>
-          <p class="formula">rω₁ = −v<sub>x</sub>/2 − √3 v<sub>y</sub>/2 + LΩ<br>rω₂ = v<sub>x</sub> + LΩ<br>rω₃ = −v<sub>x</sub>/2 + √3 v<sub>y</sub>/2 + LΩ</p>
-          <p>Adding the rows cancels both translations. Subtracting the first row from the third isolates motion along y. The inverse gives a unique chassis velocity for each set of signed wheel speeds.</p>
-          <p class="formula">v<sub>x</sub> = r(2ω₂ − ω₁ − ω₃)/3<br>v<sub>y</sub> = r(ω₃ − ω₁)/√3<br>Ω = r(ω₁ + ω₂ + ω₃)/(3L)</p>
-          <p>One revolution covers 2πr ≈ 0.399 m along the driven direction. At 0.30 m/s that takes 45.1 rpm. For a pure turn at 1 rad/s, each wheel needs 23.0 rpm.</p>
-          <p>Radius trades speed for force. A larger wheel travels farther per turn and needs more torque for the same contact force. At this radius, 10 N of tangential force requires 0.635 N·m at the axle. The floor can transmit at most about μNᵢ per wheel, where μ is the friction coefficient and Nᵢ is that wheel’s normal load.</p>
+          <p>At position <span class="tex">(x_i,y_i)</span>, rotation adds <span class="tex">(-\Omega y_i,\Omega x_i)</span> to the velocity. Taking the dot product with the unit tangent <span class="tex">(-\sin\theta_i,\cos\theta_i)</span> gives the rim-speed equation. With wheel angles 150°, −90° and 30°, the three equations become</p>
+          <div class="formula">
+            \begin{aligned}
+            r\omega_1 &= -\frac{v_x}{2} - \frac{\sqrt{3}}{2}v_y + L\Omega \\
+            r\omega_2 &= v_x + L\Omega \\
+            r\omega_3 &= -\frac{v_x}{2} + \frac{\sqrt{3}}{2}v_y + L\Omega
+            \end{aligned}
+          </div>
+          <p>Adding the rows cancels both translations. Subtracting the first row from the third isolates motion along <span class="tex">y</span>. The inverse gives a unique chassis velocity for each set of signed wheel speeds.</p>
+          <div class="formula">
+            \begin{aligned}
+            v_x &= \frac{r(2\omega_2-\omega_1-\omega_3)}{3} \\
+            v_y &= \frac{r(\omega_3-\omega_1)}{\sqrt{3}} \\
+            \Omega &= \frac{r(\omega_1+\omega_2+\omega_3)}{3L}
+            \end{aligned}
+          </div>
+          <p>One revolution covers <span class="tex">2\pi r \approx 0.399\,\mathrm{m}</span> along the driven direction. At 0.30 m/s that takes 45.1 rpm. For a pure turn at 1 rad/s, each wheel needs 23.0 rpm.</p>
+          <p>Radius trades speed for force. A larger wheel travels farther per turn and needs more torque for the same contact force. At this radius, 10 N of tangential force requires 0.635 N·m at the axle. The floor can transmit at most about <span class="tex">\mu N_i</span> per wheel, where <span class="tex">\mu</span> is the friction coefficient and <span class="tex">N_i</span> is that wheel’s normal load.</p>
         </details>
         <details class="derivation">
           <summary>How far can the center of mass shift?</summary>
-          <p>The wheel contacts form a support triangle. On a level floor, the combined center of mass must project inside it for static stability. In the symmetric model the distance from the center to each edge is L cos 60° = 76.5 mm.</p>
-          <p class="formula">x<sub>COM</sub> = Σ(mᵢ xᵢ) / Σmᵢ<br>Restoring moment = Mg d</p>
-          <p>Measure x toward a chosen edge, perpendicular to it. The remaining margin d is 76.5 mm minus the shift in that direction. A 30 mm shift leaves 46.5 mm. Reaching out with both arms can use up that margin even with the wheels stationary.</p>
-          <p>For a rigid body accelerating away from that edge, the overturning moment is Mah, where M is total mass and h is center-of-mass height. Balancing moments gives a = gd/h at incipient tipping. Raising the carriage increases h and reduces the modeled acceleration margin. Actual limits depend on the loaded center of mass, floor contact and arm motion.</p>
+          <p>The wheel contacts form a support triangle. On a level floor, the combined center of mass must project inside it for static stability. In the symmetric model the distance from the center to each edge is <span class="tex">L\cos 60^\circ = 76.5\,\mathrm{mm}</span>.</p>
+          <div class="formula">
+            \begin{aligned}
+            x_{\mathrm{COM}} &= \frac{\sum_i m_i x_i}{\sum_i m_i} \\
+            \text{Restoring moment} &= Mg\,d
+            \end{aligned}
+          </div>
+          <p>Measure <span class="tex">x</span> toward a chosen edge, perpendicular to it. The remaining margin <span class="tex">d</span> is 76.5 mm minus the shift in that direction. A 30 mm shift leaves 46.5 mm. Reaching out with both arms can use up that margin even with the wheels stationary.</p>
+          <p>For a rigid body accelerating away from that edge, the overturning moment is <span class="tex">Mah</span>, where <span class="tex">M</span> is total mass and <span class="tex">h</span> is center-of-mass height. Balancing moments gives <span class="tex">a = \frac{gd}{h}</span> at incipient tipping. Raising the carriage increases <span class="tex">h</span> and reduces the modeled acceleration margin. Actual limits depend on the loaded center of mass, floor contact and arm motion.</p>
           ${fig("micronbot-tower-base-locking.jpg", "The tower seats in the center socket. Loads from the arms pass through the tower into the three chassis segments.")}
         </details>
         ${fig("micronbot-chassis-joined-frame.jpg", "Joined chassis segments with integrated wheel and cable channels.")}
@@ -428,24 +456,40 @@
         <h4>MicronArm</h4>
         <p>The AM-ARM200 follower arm has six motion degrees of freedom plus gripper actuation, a documented reach of 52 cm and a nominal payload of 1 kg. Each follower uses seven bus servos, with STS-3095 and STS-3215 actuators, and includes a wrist-mounted camera. Two corresponding leader arms provide the joint-position inputs for teleoperation.</p>
         <p><b>What reach costs in torque.</b> Gravity acts vertically, so the horizontal distance from the joint to the load determines the gravitational moment. Holding a 1 kg object 26 cm from the shoulder adds 2.55 N·m. Moving it to a horizontal offset of 52 cm doubles that demand.</p>
-        <p class="formula">τ<sub>payload</sub> = mgd = 1 × 9.81 × 0.52 ≈ 5.10 N·m</p>
+        <div class="formula">
+          \begin{aligned}
+          \tau_{\mathrm{payload}} &= mgd \\
+          &= 1 \times 9.81 \times 0.52 \\
+          &\approx 5.10\,\mathrm{N{\cdot}m}
+          \end{aligned}
+        </div>
         <p>This example combines the two nominal specifications to illustrate leverage. The arm’s own weight, acceleration and servo heating also affect the payload available at full extension.</p>
         <details class="derivation">
           <summary>From shoulder and elbow angles to wrist position</summary>
           <p>The arm model places the shoulder and elbow pitch axes about 134.9 mm apart and the elbow and wrist pitch axes 198.4 mm apart. These lengths come from the joint offsets in the arm URDF.</p>
-          <p class="formula">ℓ₁ = √(41.124² + 128.49²) mm<br>ℓ₂ = √(3.1575² + 198.41²) mm</p>
-          <p>In the arm’s vertical plane, measure the upper arm angle α from horizontal and the forearm angle β relative to the upper arm. Adding the two link vectors gives the wrist position relative to the shoulder.</p>
-          <p class="formula">x = ℓ₁ cos α + ℓ₂ cos(α + β)<br>z = ℓ₁ sin α + ℓ₂ sin(α + β)</p>
+          <div class="formula">
+            \begin{aligned}
+            \ell_1 &= \sqrt{41.124^2 + 128.49^2}\,\mathrm{mm} \\
+            \ell_2 &= \sqrt{3.1575^2 + 198.41^2}\,\mathrm{mm}
+            \end{aligned}
+          </div>
+          <p>In the arm’s vertical plane, measure the upper arm angle <span class="tex">\alpha</span> from horizontal and the forearm angle <span class="tex">\beta</span> relative to the upper arm. Adding the two link vectors gives the wrist position relative to the shoulder.</p>
+          <div class="formula">
+            \begin{aligned}
+            x &= \ell_1\cos\alpha + \ell_2\cos(\alpha+\beta) \\
+            z &= \ell_1\sin\alpha + \ell_2\sin(\alpha+\beta)
+            \end{aligned}
+          </div>
           <p>With both links aligned, the wrist pitch axis sits about 333 mm from the shoulder pitch axis. The wrist assembly and gripper extend beyond that point. The planar model omits base rotation, wrist orientation and joint limits.</p>
-          <p>As the elbow straightens, the planar Jacobian determinant ℓ₁ℓ₂ sin β approaches zero. At full extension the wrist loses instantaneous motion along the arm. Moving the base closer lets the elbow stay bent while the gripper approaches the target.</p>
+          <p>As the elbow straightens, the planar Jacobian determinant <span class="tex">\ell_1\ell_2\sin\beta</span> approaches zero. At full extension the wrist loses instantaneous motion along the arm. Moving the base closer lets the elbow stay bent while the gripper approaches the target.</p>
         </details>
         <details class="derivation">
           <summary>Joint loads and grip force</summary>
-          <p>For a static hold, each link contributes its weight times its horizontal moment arm about the joint. The shoulder carries the downstream links as well as the object. In three dimensions the corresponding relation is τ = JᵀW, where J maps joint rates to tool motion and W is the force and moment the tool must apply. Add the arm’s own gravity torques separately.</p>
+          <p>For a static hold, each link contributes its weight times its horizontal moment arm about the joint. The shoulder carries the downstream links as well as the object. In three dimensions the corresponding relation is <span class="tex">\tau = J^{\mathsf{T}}W</span>, where <span class="tex">J</span> maps joint rates to tool motion and <span class="tex">W</span> is the force and moment the tool must apply. Add the arm’s own gravity torques separately.</p>
           ${fig("micronbot-10-bearing-and-spacer.jpg", "The bearing supports the joint pin under radial load. The spacer locates the rotating link along the pin.")}
-          <p>For two opposing jaws holding an object by friction, each contact contributes at most μN upward. N is the normal force per jaw and μ is the contact friction coefficient.</p>
-          <p class="formula">2μN ≥ mg &nbsp; → &nbsp; N ≥ mg / (2μ)</p>
-          <p>For a 0.5 kg object and an assumed μ of 0.4, the minimum static force is about 6.1 N per jaw. This ideal estimate assumes balanced contact, a centered load and zero acceleration.</p>
+          <p>For two opposing jaws holding an object by friction, each contact contributes at most <span class="tex">\mu N</span> upward. <span class="tex">N</span> is the normal force per jaw and <span class="tex">\mu</span> is the contact friction coefficient.</p>
+          <div class="formula">2\mu N \ge mg \quad\Rightarrow\quad N \ge \frac{mg}{2\mu}</div>
+          <p>For a 0.5 kg object and an assumed <span class="tex">\mu</span> of 0.4, the minimum static force is about 6.1 N per jaw. This ideal estimate assumes balanced contact, a centered load and zero acceleration.</p>
         </details>
         ${fig("micronbot-30-follower-arm-complete.jpg", "Completed MicronArm follower with wrist camera and gripper.")}
         ${fig("micronbot-follower-arms-mounted.jpg", "The empty mounting plates on both sides of the T-frame support the two follower arms.")}
@@ -463,14 +507,19 @@
         <details class="derivation">
           <summary>Camera placement and image scale</summary>
           <p>The front and rear cameras cover the travel directions. The chest view follows the carriage, while the wrist views move with the grippers. The pinhole model explains the benefit of bringing a camera close to a grasp.</p>
-          <p class="formula">Image width in pixels ≈ f<sub>x</sub> W / Z</p>
-          <p>For a front-facing feature of width W at depth Z, f<sub>x</sub> is the calibrated focal length in pixels. Halving the distance doubles the pixels across the same feature, while halving the width of the scene in view. The chest camera preserves context when the wrist camera moves close to the object.</p>
+          <div class="formula">\text{Image width in pixels} \approx \frac{f_x W}{Z}</div>
+          <p>For a front-facing feature of width <span class="tex">W</span> at depth <span class="tex">Z</span>, <span class="tex">f_x</span> is the calibrated focal length in pixels. Halving the distance doubles the pixels across the same feature, while halving the width of the scene in view. The chest camera preserves context when the wrist camera moves close to the object.</p>
         </details>
         <details class="derivation">
           <summary>Power budget and the two battery circuits</summary>
-          <p>A motor current spike ΔI produces a voltage drop of approximately ΔI × R along a shared supply path of resistance R. Feeding the Pi from a separate battery reduces its exposure to voltage dips when the arms start moving.</p>
-          <p class="formula">P<sub>out</sub> = VI = 5 V × 5 A = 25 W<br>I<sub>in</sub> = P<sub>out</sub> / (ηV<sub>in</sub>)</p>
-          <p>At the converter’s full 25 W output, an assumed 90% efficiency gives 25 / (0.90 × 12) ≈ 2.31 A from the compute battery. Each pack’s nominal energy is 12 V × 11.2 Ah = 134.4 Wh. Runtime depends on usable energy and the average draw of each circuit. Whichever circuit reaches its cutoff first limits a session.</p>
+          <p>A motor current spike <span class="tex">\Delta I</span> produces a voltage drop of approximately <span class="tex">\Delta I \times R</span> along a shared supply path of resistance <span class="tex">R</span>. Feeding the Pi from a separate battery reduces its exposure to voltage dips when the arms start moving.</p>
+          <div class="formula">
+            \begin{aligned}
+            P_{\mathrm{out}} &= VI = 5\,\mathrm{V} \times 5\,\mathrm{A} = 25\,\mathrm{W} \\
+            I_{\mathrm{in}} &= \frac{P_{\mathrm{out}}}{\eta V_{\mathrm{in}}}
+            \end{aligned}
+          </div>
+          <p>At the converter’s full 25 W output, an assumed 90% efficiency gives <span class="tex">\frac{25}{0.90\times 12} \approx 2.31\,\mathrm{A}</span> from the compute battery. Each pack’s nominal energy is <span class="tex">12\,\mathrm{V}\times11.2\,\mathrm{Ah}=134.4\,\mathrm{Wh}</span>. Runtime depends on usable energy and the average draw of each circuit. Whichever circuit reaches its cutoff first limits a session.</p>
           ${fig("micronbot-power-wiring.jpg", "Arm wiring runs along the moving shoulder. The cable loops allow the carriage to travel vertically.", "portrait")}
         </details>
         ${fig("micronbot-compute-power-rear-bay.jpg", "Rear compartment for compute, power electronics and battery packs.")}
@@ -478,9 +527,9 @@
         <p>The mechanical parts are sized for FDM printing on a Bambu P2S-class printer. The print guide specifies four to six wall loops and 15–25% infill, with six walls recommended for load-bearing components. Metal pins and the aluminum crossbar are specified for the final load-bearing structure.</p>
         <details class="derivation">
           <summary>Printed walls, layer direction and chassis pins</summary>
-          <p>In bending, stress increases with distance y from the neutral axis. Extra perimeter walls put material near the outer surfaces, where it contributes most to bending stiffness. A printed link also depends on the strength of the bonds between layers. Changing print orientation changes which loads pull those bonds apart.</p>
-          <p class="formula">σ = My / I &nbsp; · &nbsp; I = ∫ y² dA</p>
-          <p>At a chassis joint, a 12 mm solid dowel has a cross-sectional area of πd²/4 ≈ 113 mm². An illustrative 100 N transverse force on a single shear plane produces about 0.88 MPa of average shear stress. The printed socket also sees bearing pressure, approximately F/(dt) for engaged thickness t. The dowel and the surrounding plastic therefore need separate checks.</p>
+          <p>In bending, stress increases with distance <span class="tex">y</span> from the neutral axis. Extra perimeter walls put material near the outer surfaces, where it contributes most to bending stiffness. A printed link also depends on the strength of the bonds between layers. Changing print orientation changes which loads pull those bonds apart.</p>
+          <div class="formula">\sigma = \frac{My}{I} \qquad I = \int_A y^2\,dA</div>
+          <p>At a chassis joint, a 12 mm solid dowel has a cross-sectional area of <span class="tex">\frac{\pi d^2}{4}\approx 113\,\mathrm{mm}^2</span>. An illustrative 100 N transverse force on a single shear plane produces about 0.88 MPa of average shear stress. The printed socket also sees bearing pressure, approximately <span class="tex">\frac{F}{dt}</span> for engaged thickness <span class="tex">t</span>. The dowel and the surrounding plastic therefore need separate checks.</p>
         </details>
         ${fig("micronbot-bambu-studio-plate-layout.jpg", "Bambu Studio build-plate layout for the mobile base components.")}
         <h3>References</h3>
@@ -649,15 +698,30 @@
     updateSpeeds();
   }
 
+  async function typesetMath(panel) {
+    const expressions = panel.querySelectorAll(".formula, .tex");
+    if (!expressions.length) return;
+
+    const { default: katex } = await import("/v2/assets/katex/katex.mjs");
+    for (const element of expressions) {
+      katex.render(element.textContent.trim(), element, {
+        displayMode: element.classList.contains("formula"),
+        throwOnError: false
+      });
+    }
+  }
+
   function openPanel(slug) {
     const p = PROJECTS.find(x => x.slug === slug);
     if (!p) return closePanel(false);
     document.getElementById("panel-title").textContent = p.title;
     document.getElementById("panel-sub").textContent = p.summary;
-    document.getElementById("panel-body").innerHTML = p.body;
+    const panelBody = document.getElementById("panel-body");
+    panelBody.innerHTML = p.body;
+    typesetMath(panelBody);
     const wheelModel = document.querySelector("#panel-body .wheel-model");
     if (wheelModel) setupWheelModel(wheelModel);
-    document.getElementById("panel-body").scrollTop = 0;
+    panelBody.scrollTop = 0;
     link.style.display = p.link ? "" : "none";
     if (p.link) link.href = p.link;
     scrim.classList.add("show");

@@ -31,3 +31,6 @@ next-env.d.ts
 
 # local tooling
 .claude/
+
+# Generated math assets
+/public/v2/assets/katex/
