@@ -438,55 +438,16 @@ T_{we_R}&=T_{wb}(x,y,\psi)\\
         <h4>Mobile base</h4>
         <p>Three 127 mm omni wheels, each driven by a 12 V Feetech STS-3215 servo, enable planar movement. The chassis consists of three interlocking printed segments reinforced by frame joiners, epoxy and steel dowel pins. Integrated cable channels carry the servo wiring through the central tower.</p>
         ${fig("micronbot-shoulder-block-on-tower.jpg", "Shoulder lift block and T-frame installed on the vertical tower.")}
-        <h4>Why three omni wheels?</h4>
-        <p>Imagine the grippers facing a shelf, a few centimeters to the left of a part. The base needs to slide sideways while the arms keep pointing at the shelf. The base can translate along two axes and turn about the vertical axis. These three motions can occur independently.</p>
-        <p>Each motor controls one rolling direction. The small rollers around each rim turn freely in the transverse direction, so one wheel can move sideways as the other two drive. Three independent drive directions are enough to control all three motions.</p>
         <div class="parts-pair">
           <figure><img src="/v2/assets/micronbot-omni-wheel-hardware.jpg" loading="lazy" alt="Ribbed rollers around the wheel beside the axles and bearings"><figcaption>The motor turns the hub. The rollers let the wheel move parallel to its axle.</figcaption></figure>
           <figure><img src="/v2/assets/micronbot-wheel-servo-id-layout.jpg" loading="lazy" alt="Triangular chassis with wheel servos labeled 8, 9 and 10"><figcaption>The three servo mounts set the wheel directions about 120° apart.</figcaption></figure>
         </div>
         <p>The 127 mm wheels have a rolling radius <span class="tex">r</span> of 63.5 mm. The three wheel centers in the robot model lie 154.0, 153.0 and 151.8 mm from the origin. The calculations below use a symmetric layout with <span class="tex">L = 153\,\mathrm{mm}</span>.</p>
         <figure><a href="/v2/assets/micronbot-omni-kinematics.webp" target="_blank" rel="noopener noreferrer"><img src="/v2/assets/micronbot-omni-kinematics.webp" class="light" loading="lazy" alt="Top view with positive wheel tangents, body axes and the triangular support area"></a></figure>
-        <p><b>From chassis motion to wheel speed.</b> At a wheel center, the base’s translation adds to the velocity from turning. Project that sum onto the blue drive arrow. With no slip along that arrow, the result equals the rim speed.</p>
-        <div class="formula">r\omega_i = -v_x\sin\theta_i + v_y\cos\theta_i + L\Omega</div>
-        <p class="theory-reference">Modern Robotics, §13.2.1, pp. 515–519.</p>
-        <p><span class="tex">\theta_i</span> measures the wheel’s position counterclockwise from <span class="tex">+x</span>. <span class="tex">\Omega</span> is the chassis yaw rate and <span class="tex">\omega_i</span> is the wheel’s angular speed. For a 0.30 m/s slide along <span class="tex">+x</span>, wheel 2 turns at 45.1 rpm. Wheels 1 and 3 each turn at 22.6 rpm in reverse.</p>
-        <section class="wheel-model" aria-label="Ideal three-wheel kinematics calculator">
-          <header><b>Wheel speeds</b><button type="button">Reset</button></header>
-          <label>X velocity <output></output><input aria-label="X velocity in meters per second" data-unit="m/s" type="range" min="-0.5" max="0.5" step="0.01" value="0.30"></label>
-          <label>Y velocity <output></output><input aria-label="Y velocity in meters per second" data-unit="m/s" type="range" min="-0.5" max="0.5" step="0.01" value="0"></label>
-          <label>Yaw rate <output></output><input aria-label="Yaw rate in radians per second" data-unit="rad/s" type="range" min="-1" max="1" step="0.05" value="0"></label>
-          <div class="wheel-speeds" aria-live="polite" aria-atomic="true">
-            <span>Wheel 1<strong></strong>rpm</span>
-            <span>Wheel 2<strong></strong>rpm</span>
-            <span>Wheel 3<strong></strong>rpm</span>
-          </div>
-          <p>Positive speeds follow the arrows in the diagram. Set both translations to zero and vary yaw to see all three wheels turn together. These are ideal kinematic demands before motor limits and slip.</p>
-        </section>
-        <details class="derivation">
-          <summary>Derive the 120° layout and check the wheel size</summary>
-          <p>At position <span class="tex">(x_i,y_i)</span>, rotation adds <span class="tex">(-\Omega y_i,\Omega x_i)</span> to the velocity. Taking the dot product with the unit tangent <span class="tex">(-\sin\theta_i,\cos\theta_i)</span> gives the rim-speed equation. With wheel angles 150°, −90° and 30°, the three equations become</p>
-          <div class="formula">
-            \begin{aligned}
-            r\omega_1 &= -\frac{v_x}{2} - \frac{\sqrt{3}}{2}v_y + L\Omega \\
-            r\omega_2 &= v_x + L\Omega \\
-            r\omega_3 &= -\frac{v_x}{2} + \frac{\sqrt{3}}{2}v_y + L\Omega
-            \end{aligned}
-          </div>
-          <p>Adding the rows cancels both translations. Subtracting the first row from the third isolates motion along <span class="tex">y</span>. The inverse gives a unique chassis velocity for each set of signed wheel speeds.</p>
-          <div class="formula">
-            \begin{aligned}
-            v_x &= \frac{r(2\omega_2-\omega_1-\omega_3)}{3} \\
-            v_y &= \frac{r(\omega_3-\omega_1)}{\sqrt{3}} \\
-            \Omega &= \frac{r(\omega_1+\omega_2+\omega_3)}{3L}
-            \end{aligned}
-          </div>
-          <p>One revolution covers <span class="tex">2\pi r \approx 0.399\,\mathrm{m}</span> along the driven direction. At 0.30 m/s that takes 45.1 rpm. For a pure turn at 1 rad/s, each wheel needs 23.0 rpm.</p>
-          <p>Radius trades speed for force. A larger wheel travels farther per turn and needs more torque for the same contact force. At this radius, 10 N of tangential force requires 0.635 N·m at the axle. The floor can transmit at most about <span class="tex">\mu N_i</span> per wheel, where <span class="tex">\mu</span> is the friction coefficient and <span class="tex">N_i</span> is that wheel’s normal load.</p>
-        </details>
+
         <details class="derivation">
           <summary>Wheel Jacobian, mobility rank and drive torque</summary>
-          <p>The three scalar rolling equations above can be combined into a single linear map. Use the body-frame velocity vector <span class="tex">\boldsymbol\nu=(v_x,v_y,\Omega)^\mathsf{T}</span> and signed wheel speeds <span class="tex">\mathbf u=(\omega_1,\omega_2,\omega_3)^\mathsf{T}</span>.</p>
+          <p>Section 13.2.1 models an omnidirectional base by projecting each wheel-center velocity onto its motor-driven direction. The rolling constraint uses the body-frame velocity vector <span class="tex">\boldsymbol\nu=(v_x,v_y,\Omega)^\mathsf{T}</span> and signed wheel speeds <span class="tex">\mathbf u=(\omega_1,\omega_2,\omega_3)^\mathsf{T}</span>.</p>
           <div class="formula">\begin{aligned}
 \mathbf u&=H\boldsymbol\nu\\
 H&=\frac{1}{r}\begin{bmatrix}
@@ -496,7 +457,7 @@ H&=\frac{1}{r}\begin{bmatrix}
 \end{bmatrix}
 \end{aligned}</div>
           <div class="formula">\det(rH)=\frac{3\sqrt3}{2}L\ne0</div>
-          <p>The determinant is nonzero for a positive wheel-center radius. The three controlled directions span all planar chassis velocities. The signs use the drive arrows in the MicronBot diagram and the velocity order defined above. For the actual wheel centers <span class="tex">(x_i,y_i)</span>, the more general row uses each measured center and calibrated unit drive direction <span class="tex">\mathbf t_i=(t_{ix},t_{iy})</span>.</p>
+          <p>For equal wheel radii and symmetric mounting, the wheel-drive directions are separated by 120°. The determinant is nonzero for a positive wheel-center radius. The three controlled directions span all planar chassis velocities. The signs use the drive arrows in the MicronBot diagram and the velocity order defined above. For the actual wheel centers <span class="tex">(x_i,y_i)</span>, the more general row uses each measured center and calibrated unit drive direction <span class="tex">\mathbf t_i=(t_{ix},t_{iy})</span>.</p>
           <div class="formula">H_i=\frac{1}{r}\begin{bmatrix}
 t_{ix}&t_{iy}&x_it_{iy}-y_it_{ix}
 \end{bmatrix}</div>
@@ -510,6 +471,18 @@ t_{ix}&t_{iy}&x_it_{iy}-y_it_{ix}
           <p>For an illustrative total moving mass of 15 kg accelerating at 0.30 m/s² along the body x-axis, neglect rolling resistance and drag. The required chassis force is 4.5 N. The ideal wheel force distribution is <span class="tex">(-1.5,3,-1.5)\,\mathrm N</span>. The largest axle torque is 0.1905 N·m at the 63.5 mm rolling radius. Real motor sizing must also account for rolling resistance, acceleration of rotating parts, floor traction and transmission losses.</p>
           <p class="theory-reference">Modern Robotics, §§13.2.1–13.2.2, pp. 515–520 · §5.2, pp. 190–191.</p>
         </details>
+        <section class="wheel-model" aria-label="Ideal three-wheel kinematics calculator">
+          <header><b>Wheel speeds</b><button type="button">Reset</button></header>
+          <label>X velocity <output></output><input aria-label="X velocity in meters per second" data-unit="m/s" type="range" min="-0.5" max="0.5" step="0.01" value="0.30"></label>
+          <label>Y velocity <output></output><input aria-label="Y velocity in meters per second" data-unit="m/s" type="range" min="-0.5" max="0.5" step="0.01" value="0"></label>
+          <label>Yaw rate <output></output><input aria-label="Yaw rate in radians per second" data-unit="rad/s" type="range" min="-1" max="1" step="0.05" value="0"></label>
+          <div class="wheel-speeds" aria-live="polite" aria-atomic="true">
+            <span>Wheel 1<strong></strong>rpm</span>
+            <span>Wheel 2<strong></strong>rpm</span>
+            <span>Wheel 3<strong></strong>rpm</span>
+          </div>
+          <p>Positive speeds follow the arrows in the diagram. Set both translations to zero and vary yaw to see all three wheels turn together. These are ideal kinematic demands before motor limits and slip.</p>
+        </section>
         <details class="derivation">
           <summary>Wheel odometry and motion limits</summary>
           <p>Each wheel encoder provides a rotation increment. Applying the inverse wheel Jacobian gives a body-frame displacement estimate. Express that motion in the world frame before updating the chassis pose.</p>
@@ -528,20 +501,8 @@ T_{k+1}&=T_k\exp([\mathcal V_b]\Delta t)
           <p>A high-level trajectory must also fit within the wheel speed envelope <span class="tex">|(H\boldsymbol\nu)_i|\leq\omega_{i,\max}</span>. Different combinations of sliding and turning consume different amounts of that envelope. Encoder-only position estimates drift when the effective wheel radius changes or a roller slips, giving the camera system a role in external pose correction.</p>
           <p class="theory-reference">Modern Robotics, §13.2, pp. 515–520 · §13.4, pp. 546–548.</p>
         </details>
-        <details class="derivation">
-          <summary>How far can the center of mass shift?</summary>
-          <p>The wheel contacts form a support triangle. On a level floor, the combined center of mass must project inside it for static stability. In the symmetric model the distance from the center to each edge is <span class="tex">L\cos 60^\circ = 76.5\,\mathrm{mm}</span>.</p>
-          <div class="formula">
-            \begin{aligned}
-            x_{\mathrm{COM}} &= \frac{\sum_i m_i x_i}{\sum_i m_i} \\
-            \text{Restoring moment} &= Mg\,d
-            \end{aligned}
-          </div>
-          <p class="theory-reference">Static balance and moments follow Modern Robotics, §§3.4 and 5.2.</p>
-          <p>Measure <span class="tex">x</span> toward a chosen edge, perpendicular to it. The remaining margin <span class="tex">d</span> is 76.5 mm minus the shift in that direction. A 30 mm shift leaves 46.5 mm. Reaching out with both arms can use up that margin even with the wheels stationary.</p>
-          <p>For a rigid body accelerating away from that edge, the overturning moment is <span class="tex">Mah</span>, where <span class="tex">M</span> is total mass and <span class="tex">h</span> is center-of-mass height. Balancing moments gives <span class="tex">a = \frac{gd}{h}</span> at incipient tipping. Raising the carriage increases <span class="tex">h</span> and reduces the modeled acceleration margin. Actual limits depend on the loaded center of mass, floor contact and arm motion.</p>
-          ${fig("micronbot-tower-base-locking.jpg", "The tower seats in the center socket. Loads from the arms pass through the tower into the three chassis segments.")}
-        </details>
+        ${fig("micronbot-tower-base-locking.jpg", "Tower seated in the chassis socket.")}
+
         <details class="derivation">
           <summary>Vertical carriage and rack-and-pinion actuation</summary>
           <p>The URDF represents lift motion by a prismatic joint. A single coordinate <span class="tex">h</span> moves both arms vertically. Its screw is a unit translation along the base z-axis.</p>
@@ -566,15 +527,6 @@ F_h&=m_h(g+a_h)+F_f\\
         <details class="cad-catalog"><summary>Mobile base CAD files (25 models)</summary><ul><li>Buck Converter Mount · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_Buck_Converter_Mount.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_Buck_Converter_Mount.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Chassis Bearing Cover · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_Chassis_Bearing_Cover.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_Chassis_Bearing_Cover.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Chassis Frame Joiner · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_Chassis_Frame_Joiner.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_Chassis_Frame_Joiner.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Chassis Locking Wedge · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_Chassis_Locking_Wedge.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_Chassis_Locking_Wedge.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Chassis Segment 1of3 · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_Chassis_Segment_1of3.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_Chassis_Segment_1of3.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Chassis Segment 1of3 PrintOptimized · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_Chassis_Segment_1of3_PrintOptimized.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_Chassis_Segment_1of3_PrintOptimized.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Chassis Wheel Axle Connector · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_Chassis_Wheel_Axle_Connector.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_Chassis_Wheel_Axle_Connector.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Main Assembly Post1 · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_Main_Assembly_Post1.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_Main_Assembly_Post1.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Main Assembly Post2 · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_Main_Assembly_Post2.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_Main_Assembly_Post2.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Main Assembly Post3 · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_Main_Assembly_Post3.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_Main_Assembly_Post3.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Main Monitor Connector · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_Main_Monitor_Connector.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_Main_Monitor_Connector.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>POST4 Mount Adapter · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_POST4_Mount_Adapter.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_POST4_Mount_Adapter.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>POST4 RPi Mount · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_POST4_RPi_Mount.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_POST4_RPi_Mount.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>T Camera Mount · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_T_Camera_Mount.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_T_Camera_Mount.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>T Connector Left · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_T_Connector_Left.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_T_Connector_Left.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>T Connector Middle · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_T_Connector_Middle.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_T_Connector_Middle.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>T Connector Right · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_T_Connector_Right.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_T_Connector_Right.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Top Camera Back Cover · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_Top_Camera_Back_Cover.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_Top_Camera_Back_Cover.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Top Camera Mount · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_Top_Camera_Mount.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_Top_Camera_Mount.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Z Axis Servo Gear · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_Z_Axis_Servo_Gear.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_Z_Axis_Servo_Gear.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Chassis Dowel Pin 12 80 · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/O_Chassis_Dowel_Pin_12_80.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/O_Chassis_Dowel_Pin_12_80.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Main Assembly Post4 · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/O_Main_Assembly_Post4.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/O_Main_Assembly_Post4.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>POST4 Connector Base · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/O_POST4_Connector_Base.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/O_POST4_Connector_Base.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>T Connector Cross Bar · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/O_T_Connector_Cross_Bar.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/O_T_Connector_Cross_Bar.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>T Connector Dowel Pin 12 25 · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/O_T_Connector_Dowel_Pin_12_25.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/O_T_Connector_Dowel_Pin_12_25.stp" target="_blank" rel="noopener noreferrer">STEP</a></li></ul></details>
         <h4>MicronArm</h4>
         <p>The AM-ARM200 follower arm has six motion degrees of freedom plus gripper actuation, a documented reach of 52 cm and a nominal payload of 1 kg. Each follower uses seven bus servos, with STS-3095 and STS-3215 actuators, and includes a wrist-mounted camera. Two corresponding leader arms provide the joint-position inputs for teleoperation.</p>
-        <p><b>What reach costs in torque.</b> Gravity acts vertically, so the horizontal distance from the joint to the load determines the gravitational moment. Holding a 1 kg object 26 cm from the shoulder adds 2.55 N·m. Moving it to a horizontal offset of 52 cm doubles that demand.</p>
-        <div class="formula">
-          \begin{aligned}
-          \tau_{\mathrm{payload}} &= mgd \\
-          &= 1 \times 9.81 \times 0.52 \\
-          &\approx 5.10\,\mathrm{N{\cdot}m}
-          \end{aligned}
-        </div>
-        <p>This example combines the two nominal specifications to illustrate leverage. The arm’s own weight, acceleration and servo heating also affect the payload available at full extension.</p>
         <details class="derivation">
           <summary>Six-axis arm geometry and forward kinematics</summary>
           <p>Each revolute joint is modeled by a screw axis. At the CAD zero configuration, let <span class="tex">\boldsymbol\omega_i</span> be a unit vector along joint i's positive rotation axis and <span class="tex">\mathbf a_i</span> a point on that axis expressed in the arm base frame. A revolute screw has no pitch along the axis. The skew matrix represents a cross product, <span class="tex">[\boldsymbol\omega]_\times\mathbf a=\boldsymbol\omega\times\mathbf a</span>.</p>
@@ -626,25 +578,6 @@ T_{ae}(\mathbf0)&=M
         </details>
 
         <details class="derivation">
-          <summary>From shoulder and elbow angles to wrist position</summary>
-          <p>The arm model places the shoulder and elbow pitch axes about 134.9 mm apart and the elbow and wrist pitch axes 198.4 mm apart. These lengths come from the joint offsets in the arm URDF.</p>
-          <div class="formula">
-            \begin{aligned}
-            \ell_1 &= \sqrt{41.124^2 + 128.49^2}\,\mathrm{mm} \\
-            \ell_2 &= \sqrt{3.1575^2 + 198.41^2}\,\mathrm{mm}
-            \end{aligned}
-          </div>
-          <p>In the arm’s vertical plane, measure the upper arm angle <span class="tex">\alpha</span> from horizontal and the forearm angle <span class="tex">\beta</span> relative to the upper arm. Adding the two link vectors gives the wrist position relative to the shoulder.</p>
-          <div class="formula">
-            \begin{aligned}
-            x &= \ell_1\cos\alpha + \ell_2\cos(\alpha+\beta) \\
-            z &= \ell_1\sin\alpha + \ell_2\sin(\alpha+\beta)
-            \end{aligned}
-          </div>
-          <p>With both links aligned, the wrist pitch axis sits about 333 mm from the shoulder pitch axis. The wrist assembly and gripper extend beyond that point. The planar model omits base rotation, wrist orientation and joint limits.</p>
-          <p>As the elbow straightens, the planar Jacobian determinant <span class="tex">\ell_1\ell_2\sin\beta</span> approaches zero. At full extension the wrist loses instantaneous motion along the arm. Moving the base closer lets the elbow stay bent while the gripper approaches the target.</p>
-        </details>
-        <details class="derivation">
           <summary>Jacobian, inverse kinematics and dexterity</summary>
           <p>The Jacobian maps instantaneous joint velocities into the six-dimensional tool twist, with angular components followed by linear components.</p>
           <div class="formula">\mathcal V_s=J_s(\boldsymbol\theta)\dot{\boldsymbol\theta}</div>
@@ -656,13 +589,7 @@ J_{s,i}&=\operatorname{Ad}_{T_{1:i-1}}\mathcal S_i\\
 J_b&=\operatorname{Ad}_{T_{ae}^{-1}}J_s
 \end{aligned}</div>
           <p>Here <span class="tex">T_{1:i-1}=\prod_{j=1}^{i-1}e^{[\mathcal S_j]\theta_j}</span> is the partial product up to joint i. At the home geometry the six-axis chain has full rank when calculated from the URDF.</p>
-          <p>For the simpler shoulder-elbow plane above, differentiating the position equations gives an explicit two-joint Jacobian. Write <span class="tex">c=\cos(\alpha+\beta)</span> and <span class="tex">s=\sin(\alpha+\beta)</span>.</p>
-          <div class="formula">J_p=\begin{bmatrix}
--\ell_1\sin\alpha-\ell_2s&-\ell_2s\\
-\ell_1\cos\alpha+\ell_2c&\ell_2c
-\end{bmatrix}</div>
-          <div class="formula">\det J_p=\ell_1\ell_2\sin\beta</div>
-          <p>At a straight or fully folded elbow, one instantaneous direction is lost. Using singular values of the full Jacobian, the least mobile direction has singular value <span class="tex">\sigma_{\min}</span>. A task-space scaling that puts linear and angular errors on consistent scales is needed before using singular values to compare dexterity.</p>
+          <p>When the manipulator Jacobian loses rank, some end-effector velocities become unattainable. The smallest singular value of a consistently scaled Jacobian approaches zero near a singular configuration.</p>
           <p>After choosing consistent normalized task and actuator units, the singular values define the velocity manipulability ellipsoid. For a full-row-rank scaled Jacobian <span class="tex">\widetilde J</span>, unit joint-speed and unit joint-torque balls give the respective velocity and force ellipsoids.</p>
           <div class="formula">\begin{aligned}
 A&=\widetilde J\widetilde J^\mathsf T\\
@@ -672,22 +599,13 @@ A&=\widetilde J\widetilde J^\mathsf T\\
 \widetilde{\mathcal F}&\le1
 \end{aligned}</div>
           <p>The ellipsoids quantify the inverse relationship between ease of producing motion and ease of producing contact forces along a direction. Comparing candidate arm poses with the same actuator and task scaling helps select poses that can reach and orient a gripper while maintaining adequate force authority.</p>
-          <p>The same two-link geometry provides a simple analytic inverse kinematics check for whether a target wrist position in the plane is reachable. Let <span class="tex">D=(x^2+z^2-\ell_1^2-\ell_2^2)/(2\ell_1\ell_2)</span>.</p>
-          <div class="formula">\begin{aligned}
-\beta&=\pm\arccos D\\
-\alpha&=\operatorname{atan2}(z,x)\\
-&\quad-\operatorname{atan2}(\ell_2\sin\beta,\ell_1+\ell_2\cos\beta)
-\end{aligned}</div>
-          <div class="formula">|\ell_1-\ell_2|\le\sqrt{x^2+z^2}\le\ell_1+\ell_2</div>
-          <p>With the measured link lengths, the ideal wrist distance from the shoulder lies between 63.5 mm and 333.3 mm. The two signs of the elbow angle describe elbow-up and elbow-down configurations where both satisfy the geometric constraints. Actual joint stops and gripper geometry further limit the reachable set.</p>
-          <p>Numerical inverse kinematics compares the desired pose <span class="tex">T_d</span> with the current one. A body-frame error twist and damped least-squares step are</p>
+          <p>Numerical inverse kinematics compares the desired pose <span class="tex">T_d</span> with the current one. The textbook’s Newton–Raphson method defines a body-frame error twist and uses the body Jacobian pseudoinverse to update the joint coordinates.</p>
           <div class="formula">\begin{aligned}
 \mathbf e_b&=\operatorname{Log}(T^{-1}T_d)^\vee\\
-\Delta\boldsymbol\theta
-&=J_b^\mathsf T(J_bJ_b^\mathsf T+\lambda^2 I)^{-1}\mathbf e_b\\
+\Delta\boldsymbol\theta&=J_b^\dagger\mathbf e_b\\
 \boldsymbol\theta_{k+1}&=\boldsymbol\theta_k+\Delta\boldsymbol\theta
 \end{aligned}</div>
-          <p>The logarithm converts pose error to exponential coordinates and vee extracts the six-vector. Damping <span class="tex">\lambda>0</span> reduces large joint corrections close to singularities. The physical workspace also depends on link clearances and measured joint stops. Arm placement and the ability to reposition the mobile base allow a target to be approached with a bent elbow.</p>
+          <p>The matrix logarithm converts the relative pose into exponential coordinates. The vee operation extracts the six-vector. The pseudoinverse solves the linearized velocity problem in a least-squares sense. The iteration requires a suitable initial pose and can be ill-conditioned near singular configurations. The physical workspace also depends on link clearances and measured joint stops. Arm placement and the ability to reposition the mobile base allow a target to be approached with a bent elbow.</p>
           <p class="theory-reference">Modern Robotics, §§5.1, 5.3–5.4, pp. 178–200 · §§6.2–6.3, pp. 226–234.</p>
         </details>
         <details class="derivation">
@@ -709,23 +627,11 @@ J_w^R&J_h^R&0&J_b^R
           <p>This model can coordinate two simultaneous six-dimensional gripper tasks using 16 velocity commands. A solution exists locally only for feasible target twists within the available Jacobian range and hardware limits. The extra base and lift motions help choose working configurations that improve reach while preserving the arm's dexterity. Gripper opening is controlled separately.</p>
           <p class="theory-reference">Modern Robotics, §13.5, pp. 548–552, extended to the common lift and two arms.</p>
         </details>
-        <details class="derivation">
-          <summary>Joint loads and grip force</summary>
-          <p>For a static hold, each link contributes its weight times its horizontal moment arm about the joint. The shoulder carries the downstream links as well as the object. In three dimensions the corresponding relation is <span class="tex">\tau = J^{\mathsf{T}}W</span>, where <span class="tex">J</span> maps joint rates to tool motion and <span class="tex">W</span> is the force and moment the tool must apply. Add the arm’s own gravity torques separately.</p>
-          <div class="formula">\begin{aligned}
-\boldsymbol\tau^\mathsf T\dot{\boldsymbol\theta}&=\mathcal F^\mathsf T\mathcal V\\
-\mathcal V&=J\dot{\boldsymbol\theta}\\
-\boldsymbol\tau&=J^\mathsf T\mathcal F
-\end{aligned}</div>
-          <p>These equations describe virtual power for a tool wrench and joint torques. Express the twist and wrench in the same coordinate frame. The same power balance also explains the wheel-force mapping above.</p>
-          ${fig("micronbot-10-bearing-and-spacer.jpg", "The bearing supports the joint pin under radial load. The spacer locates the rotating link along the pin.")}
-          <p>For two opposing jaws holding an object by friction, each contact contributes at most <span class="tex">\mu N</span> upward. <span class="tex">N</span> is the normal force per jaw and <span class="tex">\mu</span> is the contact friction coefficient.</p>
-          <div class="formula">2\mu N \ge mg \quad\Rightarrow\quad N \ge \frac{mg}{2\mu}</div>
-          <p>For a 0.5 kg object and an assumed <span class="tex">\mu</span> of 0.4, the minimum static force is about 6.1 N per jaw. This ideal estimate assumes balanced contact, a centered load and zero acceleration.</p>
-        </details>
+        ${fig("micronbot-10-bearing-and-spacer.jpg", "MicronArm joint bearing and spacer.")}
+
         <details class="derivation">
           <summary>Manipulator dynamics and motor sizing</summary>
-          <p>The static payload example accounts for the object's gravity moment. A moving arm also has link inertias, coupling between joints and gravity loads that vary with configuration. Modern Robotics derives this from the difference between kinetic and potential energy.</p>
+          <p>A moving arm has link inertias, coupling between joints and gravity loads that vary with configuration. Modern Robotics derives this from the difference between kinetic and potential energy.</p>
           <div class="formula">\begin{aligned}
 K&=\tfrac12\dot{\boldsymbol\theta}^\mathsf{T}
 M(\boldsymbol\theta)\dot{\boldsymbol\theta}\\
@@ -740,7 +646,13 @@ U&=\sum_i m_i g z_i,\qquad \mathcal L=K-U\\
 &\quad+\mathbf g(\boldsymbol\theta)+\boldsymbol\tau_f
 +J_b^\mathsf T\mathcal F_{\mathrm{tip}}
 \end{aligned}</div>
-          <p>The velocity-product terms account for centripetal and Coriolis effects. Gravity, friction and the wrench that the tool applies to its environment add to the required motor torque. Base or lift acceleration introduces additional coupled inertial contributions. The URDF contains geometry and inertial fields. Actual moving masses and centers of mass require verification before the model can predict torque quantitatively.</p>
+          <p>Section 5.2 derives the static relationship between the end-effector wrench and joint torques by equating mechanical power in joint space and task space.</p>
+          <div class="formula">\begin{aligned}
+\boldsymbol\tau^\mathsf T\dot{\boldsymbol\theta}&=\mathcal F^\mathsf T\mathcal V\\
+\mathcal V&=J\dot{\boldsymbol\theta}\\
+\boldsymbol\tau&=J^\mathsf T\mathcal F
+\end{aligned}</div>
+          <p>The twist and wrench must use the same coordinate frame. The velocity-product terms account for centripetal and Coriolis effects. Gravity, friction and the wrench that the tool applies to its environment add to the required motor torque. Base or lift acceleration introduces additional coupled inertial contributions. The URDF contains geometry and inertial fields. Actual moving masses and centers of mass require verification before the model can predict torque quantitatively.</p>
           <p>A rigid body's rotational inertia and mass can be combined in a spatial inertia matrix at its center of mass. Transforming link inertias into a common frame allows Newton–Euler calculations through the chain.</p>
           <p>When link Jacobian <span class="tex">J_{C_i}</span> expresses each link velocity at its own center of mass, summing the links' kinetic energies gives the joint-space mass matrix.</p>
           <div class="formula">M(\boldsymbol\theta)=\sum_i J_{C_i}^\mathsf{T}\mathcal G_{C_i}J_{C_i}</div>
@@ -765,7 +677,7 @@ V_m&=R_mI_m+L_m\dot I_m+k_e\omega_m
 P_{\mathrm{heat}}&=I_m^2R_m\\
 P_{\mathrm{out}}&=\tau_o\omega_o
 \end{aligned}</div>
-          <p>The 45.1 rpm wheel demand in the earlier example corresponds to about 15,560 rpm at the motor shaft using the documented ratio. Checking whether the selected motor can deliver that speed under load requires its actual torque-speed curve. Starting, braking and gripping loads can cause current peaks. Continuous torque, short-term torque, gearbox limits and supply voltage determine the usable operating envelope.</p>
+          <p>The 45.1 rpm wheel demand for a 0.30 m/s motion along positive chassis x corresponds to about 15,560 rpm at the motor shaft using the documented ratio. Checking whether the selected motor can deliver that speed under load requires its actual torque-speed curve. Starting, braking and gripping loads can cause current peaks. Continuous torque, short-term torque, gearbox limits and supply voltage determine the usable operating envelope.</p>
           <p class="theory-reference">Modern Robotics, §§8.9.1–8.9.5, pp. 305–315.</p>
         </details>
         <details class="derivation">
@@ -777,7 +689,7 @@ P_{\mathrm{out}}&=\tau_o\omega_o
 \mathcal F_i&=\begin{bmatrix}\mathbf r_i\times\mathbf f_i\\\mathbf f_i\end{bmatrix}\\
 \sum_i\mathcal F_i+\mathcal F_g&=0
 \end{aligned}</div>
-          <p>The friction-only grip calculation above is a special case of this equilibrium condition. Force closure means the feasible contact wrenches can resist an arbitrary external wrench direction within the available force bounds. Two opposing contacts can support a vertical load yet have limited resistance to twisting about the line between contacts. Pad friction, jaw geometry and contact positions therefore matter as much as normal force for stable manipulation.</p>
+          <p>Force closure means the feasible contact wrenches can resist an arbitrary external wrench direction within the available force bounds. Two opposing contacts can support a vertical load yet have limited resistance to twisting about the line between contacts. Pad friction, jaw geometry and contact positions therefore matter as much as normal force for stable manipulation.</p>
           <p>For a rigid object held by both arms, each hand pose must agree with the same object pose. This creates a closed-chain constraint.</p>
           <div class="formula">T_{we_L}T_{e_Lo}=T_{we_R}T_{e_Ro}</div>
           <p>The two fixed hand-to-object transforms describe their grasp placements. Relative pose errors can generate internal forces in a rigid two-handed grasp. Coordinated motion and compliance are relevant to avoiding load transfer into the joints or crushing a handled part.</p>
@@ -794,12 +706,7 @@ P_{\mathrm{out}}&=\tau_o\omega_o
         <h4>Compute, sensing and power</h4>
         <p>The onboard Raspberry Pi 5 connects to the arm and base servo controllers and USB cameras. The documented sensor configuration includes front, rear and chest cameras plus one camera on each wrist. Two 12 V battery packs separate arm power from compute power, with a 12 V to 5 V buck converter supplying the Pi. Cable sleeves and sufficient slack accommodate vertical shoulder movement.</p>
         <figure><a href="/v2/assets/micronbot-system-architecture.webp" target="_blank" rel="noopener noreferrer"><img src="/v2/assets/micronbot-system-architecture.webp" alt="Hardware system architecture showing teleoperation, onboard compute, servo buses, vision and power." class="light" loading="lazy"></a><figcaption>Hardware system architecture showing teleoperation, onboard compute, servo buses, vision and power. · click to enlarge</figcaption></figure>
-        <details class="derivation">
-          <summary>Camera placement and image scale</summary>
-          <p>The front and rear cameras cover the travel directions. The chest view follows the carriage, while the wrist views move with the grippers. The pinhole model explains the benefit of bringing a camera close to a grasp.</p>
-          <div class="formula">\text{Image width in pixels} \approx \frac{f_x W}{Z}</div>
-          <p>For a front-facing feature of width <span class="tex">W</span> at depth <span class="tex">Z</span>, <span class="tex">f_x</span> is the calibrated focal length in pixels. Halving the distance doubles the pixels across the same feature, while halving the width of the scene in view. The chest camera preserves context when the wrist camera moves close to the object.</p>
-        </details>
+
         <details class="derivation">
           <summary>Camera frames and end-effector calibration</summary>
           <p>Rigid transformations describe how the two wrist cameras move relative to the object and the arm. Let <span class="tex">T_{ec}</span> be the calibrated camera pose relative to the gripper frame. The world pose of each camera is obtained from its gripper pose.</p>
@@ -808,13 +715,8 @@ T_{wc}&=T_{we}T_{ec}\\
 \begin{bmatrix}\mathbf p_c\\1\end{bmatrix}
 &=T_{wc}^{-1}\begin{bmatrix}\mathbf p_w\\1\end{bmatrix}
 \end{aligned}</div>
-          <p>A point in the camera frame <span class="tex">\mathbf p_c=(X_c,Y_c,Z_c)</span> projects through the calibrated intrinsics. The same transform chain also accommodates the chest camera mounted on the moving carriage.</p>
-          <div class="formula">\begin{aligned}
-u&=f_x\frac{X_c}{Z_c}+c_x\\
-v&=f_y\frac{Y_c}{Z_c}+c_y
-\end{aligned}</div>
-          <p>The intrinsic parameters convert metric rays to pixels. Extrinsic calibration relates those rays to the manipulator frame. Joint encoder offsets, camera mounting tolerances and lift motion all contribute to world-frame pose error. The camera geometry makes it possible to combine task-space context with close-range views of the grasp.</p>
-          <p class="theory-reference">Modern Robotics, §3.3.1, pp. 89–97 · §13.5, pp. 548–550. Pinhole projection additionally follows the OpenCV calibration model.</p>
+          <p>The same transformation chain applies to the chest camera mounted on the moving carriage. Joint encoder offsets, camera mounting tolerances and carriage position affect the camera pose in the world frame.</p>
+          <p class="theory-reference">Modern Robotics, §3.3.1, pp. 89–97 · §13.5, pp. 548–550.</p>
         </details>
         <details class="derivation">
           <summary>Actuator feedback and trajectory limits</summary>
@@ -842,50 +744,23 @@ a(s)(\boldsymbol\theta_f-\boldsymbol\theta_0)
           <p>This principle is relevant for aligning and inserting handled parts. Implementing force or impedance control requires suitable force or torque information and a controller with access to the needed actuation interface.</p>
           <p class="theory-reference">Modern Robotics, §§9.1–9.2, pp. 325–334 · §10.2, pp. 358–364 · §§11.2–11.4 and 11.7, pp. 405–434, 441–445.</p>
         </details>
-        <details class="derivation">
-          <summary>Power budget and the two battery circuits</summary>
-          <p>A motor current spike <span class="tex">\Delta I</span> produces a voltage drop of approximately <span class="tex">\Delta I \times R</span> along a shared supply path of resistance <span class="tex">R</span>. Feeding the Pi from a separate battery reduces its exposure to voltage dips when the arms start moving.</p>
-          <div class="formula">
-            \begin{aligned}
-            P_{\mathrm{out}} &= VI = 5\,\mathrm{V} \times 5\,\mathrm{A} = 25\,\mathrm{W} \\
-            I_{\mathrm{in}} &= \frac{P_{\mathrm{out}}}{\eta V_{\mathrm{in}}}
-            \end{aligned}
-          </div>
-          <p>At the converter’s full 25 W output, an assumed 90% efficiency gives <span class="tex">\frac{25}{0.90\times 12} \approx 2.31\,\mathrm{A}</span> from the compute battery. Each pack’s nominal energy is <span class="tex">12\,\mathrm{V}\times11.2\,\mathrm{Ah}=134.4\,\mathrm{Wh}</span>. Runtime depends on usable energy and the average draw of each circuit. Whichever circuit reaches its cutoff first limits a session.</p>
-          <p>An ideal constant-power upper estimate for usable compute duration follows from energy divided by input power.</p>
-          <div class="formula">\begin{aligned}
-E_{\mathrm{nom}}&=V_b Q_b\\
-t_{\mathrm{ideal}}&=\frac{\eta E_{\mathrm{nom}}}{P_{\mathrm{out}}}
-\end{aligned}</div>
-          <p>For 134.4 Wh nominal energy, 90% converter efficiency and a constant 25 W output, this yields roughly 4.84 h. Actual runtime depends on pack capacity at load, cutoff voltage, peripheral draw and the independently powered actuator circuit.</p>
-          ${fig("micronbot-power-wiring.jpg", "Arm wiring runs along the moving shoulder. The cable loops allow the carriage to travel vertically.", "portrait")}
-        </details>
+        ${fig("micronbot-power-wiring.jpg", "Arm wiring and cable routing around the moving shoulder.", "portrait")}
+
         ${fig("micronbot-compute-power-rear-bay.jpg", "Rear compartment for compute, power electronics and battery packs.")}
         <h4>Manufacturing and assembly</h4>
         <p>The mechanical parts are sized for FDM printing on a Bambu P2S-class printer. The print guide specifies four to six wall loops and 15–25% infill, with six walls recommended for load-bearing components. Metal pins and the aluminum crossbar are specified for the final load-bearing structure.</p>
+
         <details class="derivation">
-          <summary>Printed walls, layer direction and chassis pins</summary>
-          <p>In bending, stress increases with distance <span class="tex">y</span> from the neutral axis. Extra perimeter walls put material near the outer surfaces, where it contributes most to bending stiffness. A printed link also depends on the strength of the bonds between layers. Changing print orientation changes which loads pull those bonds apart.</p>
-          <div class="formula">\sigma = \frac{My}{I} \qquad I = \int_A y^2\,dA</div>
-          <p>At a chassis joint, a 12 mm solid dowel has a cross-sectional area of <span class="tex">\frac{\pi d^2}{4}\approx 113\,\mathrm{mm}^2</span>. An illustrative 100 N transverse force on a single shear plane produces about 0.88 MPa of average shear stress. The printed socket also sees bearing pressure, approximately <span class="tex">\frac{F}{dt}</span> for engaged thickness <span class="tex">t</span>. The dowel and the surrounding plastic therefore need separate checks.</p>
-        </details>
-        <details class="derivation">
-          <summary>Rigid-link assumption, bending stiffness and structural deflection</summary>
-          <p>The kinematic model assumes rigid links and ideal joints. Printed links, pins and the shoulder crossbar deform under load. For a simplified cantilever of length <span class="tex">\ell</span>, elastic modulus E and area moment of inertia I, Euler–Bernoulli beam theory relates tip load F to elastic deflection.</p>
+          <summary>Joint and link flexibility</summary>
+          <p>The rigid-body model assumes that each link's geometry is fixed. Modern Robotics §8.9.5 explains that real robot links and joints have finite stiffness. A flexible transmission can be represented by a torsional spring between the actuator output and joint link. With joint displacement <span class="tex">\delta\theta</span> and stiffness <span class="tex">k</span>, the ideal spring stores energy and produces an opposing torque.</p>
           <div class="formula">\begin{aligned}
-\delta_{\mathrm{tip}}&=\frac{F\ell^3}{3EI}\\
-\sigma_{\max}&=\frac{M_b c}{I}
+U_s&=\tfrac12 k(\delta\theta)^2\\
+\tau_s&=-k\delta\theta
 \end{aligned}</div>
-          <p>The BOM specifies a 20 × 40 × 2 mm aluminum crossbar. Approximating it as a rectangular hollow tube, the inertia about its bending axis is the outer rectangle's inertia minus the inner rectangle's inertia.</p>
-          <div class="formula">I=\frac{bh^3-(b-2t)(h-2t)^3}{12}</div>
-          <div class="formula">\begin{aligned}
-I_{\mathrm{strong}}&\approx44{,}459\,\mathrm{mm}^4\\
-I_{\mathrm{weak}}&\approx14{,}379\,\mathrm{mm}^4\\
-I_{\mathrm{strong}}/I_{\mathrm{weak}}&\approx3.09
-\end{aligned}</div>
-          <p>The result illustrates why section orientation and material placement are important for a lightweight arm support. For the same applied moment, the larger bending inertia reduces curvature. Printed joint compliance, actual profile geometry and load transfer into the carriage determine the assembled stiffness. A deflection model needs material and joint properties measured for the selected printing process.</p>
-          <p class="theory-reference">Modern Robotics, §8.9.5, pp. 314–315 · section properties and beam equations from elementary mechanics of materials.</p>
+          <p>Printed links and their interfaces introduce compliance and additional dynamic states. Maintaining sufficient stiffness helps the physical arm follow the geometry in the URDF.</p>
+          <p class="theory-reference">Modern Robotics, §8.9.5, pp. 314–315.</p>
         </details>
+
         ${fig("micronbot-bambu-studio-plate-layout.jpg", "Bambu Studio build-plate layout for the mobile base components.")}
         <h3>Robot learning</h3>
         <h4>System 0</h4>
@@ -905,10 +780,6 @@ I_{\mathrm{strong}}/I_{\mathrm{weak}}&\approx3.09
           <li><a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/docs/assembly_guide.md" target="_blank" rel="noopener noreferrer">Assembly sequence and photographs</a></li>
           <li><a href="https://modernrobotics.northwestern.edu/nu-gm-book-resource/13-2-omnidirectional-wheeled-mobile-robots-part-1-of-2/" target="_blank" rel="noopener noreferrer">Modern Robotics · Omnidirectional wheels</a></li>
           <li><a href="https://modernrobotics.northwestern.edu/nu-gm-book-resource/5-2-statics-of-open-chains/" target="_blank" rel="noopener noreferrer">Modern Robotics · Joint torques</a></li>
-          <li><a href="https://engineeringstatics.org/pdf/statics.pdf#page=378" target="_blank" rel="noopener noreferrer">Engineering Statics · Area moments of inertia</a></li>
-          <li><a href="https://khkgears.net/pdf/2023/cp-racks-and-pinions.pdf#page=2" target="_blank" rel="noopener noreferrer">KHK · Rack and pinion travel</a></li>
-          <li><a href="https://docs.opencv.org/2.4.13.7/modules/calib3d/doc/camera_calibration_and_3d_reconstruction.html" target="_blank" rel="noopener noreferrer">OpenCV · Camera projection</a></li>
-          <li><a href="https://www.ti.com/lit/an/slva477c/slva477c.pdf" target="_blank" rel="noopener noreferrer">Texas Instruments · Buck converter calculations</a></li>
         </ul>`
     },
     {
