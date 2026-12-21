@@ -149,6 +149,9 @@
   .panel-body > * + * { margin-top: 14px; }
   .panel-body h3 { color: var(--fg); font-size: 20px; font-weight: 600; margin-top: 28px; }
   .panel-body h4 { color: var(--fg); font-size: 16px; font-weight: 600; margin-top: 24px; }
+  .panel-body .design-choice { margin-top: 24px; font-size: 15px; line-height: 1.45; font-weight: 600; color: var(--fg); }
+  .panel-body .design-choice + p { margin-top: 5px; }
+  .panel-body .design-choice + p + .derivation { margin-top: 8px; }
   .panel-body .derivation { border-left: 2px solid var(--card-line); padding: 2px 0 2px 14px; }
   .derivation > * + * { margin-top: 10px; }
   .derivation summary { font-weight: 500; color: var(--fg); cursor: pointer; }
@@ -185,6 +188,12 @@
   .panel-body figcaption { font-style: italic; color: var(--soft); margin-bottom: 10px; }
   .panel-body figure img, .panel-body figure video { display: block; width: 100%; border-radius: 10px; border: 1px solid var(--card-line); background: #000; }
   .panel-body figure img.light { background: #fff; }
+  .assembly-view > a { display: block; position: relative; }
+  .cad-notes { position: absolute; inset: 0; pointer-events: none; width: 100%; height: 100%; }
+  .cad-notes path { fill: none; stroke: #1360a2; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .cad-notes circle { fill: #075da7; stroke: white; stroke-width: 4; }
+  .cad-notes text { fill: #0c355d; font: 600 39px "Geist", Arial, sans-serif; }
+  .assembly-view.showing-ai .cad-notes { display: none; }
   .panel-body .assembly-view img { aspect-ratio: 7 / 6; object-fit: contain; background: var(--tile); }
   .panel-body .assembly-view figcaption { display: flex; align-items: center; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap; margin: 10px 0 0; }
   .assembly-view button { border: 1px solid var(--card-line); border-radius: 8px; background: var(--card); color: var(--fg); padding: 8px 13px; font: 500 14px/1.5 "Geist", sans-serif; }
@@ -311,14 +320,46 @@
   const SHARED = {"alohamini-base.png":"micron-humanoid-robot/alohamini-base.png","baker-hughes-logo.jpg":"chart-industries/baker-hughes-logo.jpg","gv01-concept-poster.jpg":"watflight-gv-01/concept-demo-poster.jpg","gv01-concept.mp4":"watflight-gv-01/concept-demo.mp4","micron-logo-white.svg":"micron-logo/micron-logo-white.svg","micronbot-banner.jpg":"micron-humanoid-robot/banner-bg.jpg","toyota-camera-mount.jpg":"toyota-innovation-challenge/camera-mount.jpg","toyota-demo-poster.jpg":"toyota-innovation-challenge/demo-poster.jpg","toyota-gesture.mp4":"toyota-innovation-challenge/demo.mp4","toyota-gripper-and-targets.jpg":"toyota-innovation-challenge/gripper-and-targets.jpg","toyota-hand-slowdown.jpg":"toyota-innovation-challenge/hand-slowdown.jpg","toyota-pick-and-place-poster.jpg":"toyota-innovation-challenge/pick-and-place-poster.jpg","toyota-pick-and-place.mp4":"toyota-innovation-challenge/pick-and-place-demo.mp4","cryo-bulk-external-pipelines-1.png":"cryogenics-systems-modeling/bulk-external-pipelines-1.png","cryo-bulk-isometric-view.png":"cryogenics-systems-modeling/bulk-isometric-view.png","cryo-bulk-section-view.png":"cryogenics-systems-modeling/bulk-section-view.png","cryo-lng-isometric-view-2.png":"cryogenics-systems-modeling/lng-isometric-view-2.png","cryo-triflex-calc-conditions.png":"cryogenics-systems-modeling/triflex-calc-conditions.png","cryo-triflex-pipe-modeling.png":"cryogenics-systems-modeling/triflex-pipe-modeling.png","tooling-fixture-assembled.jpg":"design-of-tooling/fixture-assembled.jpg","tooling-fixture-detail.jpg":"design-of-tooling/fixture-detail.jpg","tooling-jig-assembled.jpg":"design-of-tooling/jig-assembled.jpg","tooling-jig-detail.jpg":"design-of-tooling/jig-detail.jpg"};
   const A = f => SHARED[f] ? "/images/" + SHARED[f] : "/v2/assets/" + f;
   const fig = (src, caption, cls = "") => `<figure>${caption ? `<figcaption>${caption}</figcaption>` : ""}<img src="${A(src)}" alt="${caption || ""}" class="${cls}" loading="lazy"></figure>`;
+  // Leader lines use the original 1050 × 900 CAD image coordinates.
+  // Each row gives the label, text origin, bend and part location.
+  const cadLabels = {
+    full: [
+      ["Wrist camera", 44, 169, 324, 373, 292],
+      ["Shared lift", 44, 538, 370, 565, 480],
+      ["Omni wheel", 44, 774, 315, 522, 804],
+      ["Arm mount", 772, 416, 772, 708, 480]
+    ],
+    base: [
+      ["Lift rack", 44, 242, 296, 517, 317],
+      ["Arm plate", 44, 484, 284, 398, 424],
+      ["Carriage", 731, 372, 710, 538, 521],
+      ["Tower socket", 44, 653, 302, 524, 775]
+    ],
+    arm: [
+      ["Camera", 44, 90, 237, 326, 275],
+      ["Elbow", 571, 56, 865, 990, 198],
+      ["Jaws", 44, 695, 168, 211, 509],
+      ["Shoulder", 245, 788, 470, 758, 391]
+    ]
+  };
+  function cadNotes(part) {
+    const labels = cadLabels[part];
+    return `<svg class="cad-notes" viewBox="0 0 1050 900" aria-hidden="true">
+      ${labels.map(([title,x,y,bend,px,py]) => `
+        <path d="M${x > px ? x+212 : x} ${y+16} H${bend} L${px} ${py}"/>
+        <circle cx="${px}" cy="${py}" r="11"/>
+        <text x="${x}" y="${y}">${title}</text>`).join("")}
+    </svg>`;
+  }
   const assemblyFigure = (part, name) => {
     const cad = A(`micronbot-${part}-assembly.webp`);
     const studio = A(`micronbot-${part}-studio.webp`);
+    const alt = name + " CAD render showing " + cadLabels[part].map(row => row[0].toLowerCase()).join(", ");
     return `<figure class="assembly-view">
-      <a href="${cad}" target="_blank" rel="noopener noreferrer"><img src="${cad}" alt="${name} CAD render" loading="lazy"></a>
+      <a href="${cad}" target="_blank" rel="noopener noreferrer"><img src="${cad}" alt="${alt}" loading="lazy">${cadNotes(part)}</a>
       <figcaption>
         <span>${name} · CAD render</span>
-        <button type="button" data-cad="${cad}" data-studio="${studio}" data-name="${name}">View AI visualization</button>
+        <button type="button" data-cad="${cad}" data-cad-alt="${alt}" data-studio="${studio}" data-name="${name}">View AI visualization</button>
       </figcaption>
     </figure>`;
   };
@@ -391,11 +432,13 @@
         <h3>Where it's going</h3>
         <p>Intended for the warehouse and the CR1, CR2, CR3 and Post Electrical sections of Micron's assembly and testing production line.</p>
         <h3>Hardware</h3>
-        <p>MicronBot combines a three-wheel omnidirectional mobile base, a vertically adjustable shoulder assembly and two AM-ARM200 follower arms. A Raspberry Pi 5 on the robot handles the onboard hardware interface, while a separate workstation connects to the leader arms for teleoperation.</p>
-        <p>The hardware analysis uses the models in <a href="https://modernrobotics.northwestern.edu/" target="_blank" rel="noopener noreferrer"><i>Modern Robotics</i> by Kevin M. Lynch and Frank C. Park (Cambridge University Press, 2017)</a>, with MicronBot's URDF geometry, CAD and component specifications. The examples use stated assumptions where measured masses, actuator limits, friction and calibration data are unavailable.</p>
+        <p>How do I bring two grippers to a workstation, line them up with a fixture and still have room to adjust each hand? On MicronBot, three omni wheels position the chassis, a single lift sets the height of both shoulders, and two AM-ARM200 arms handle the final approach.</p>
+        <p>I use <a href="https://modernrobotics.northwestern.edu/" target="_blank" rel="noopener noreferrer"><i>Modern Robotics</i> by Kevin Lynch and Frank Park</a> to work through those choices. The calculations use the book’s models, dimensions from the CAD and robot description files (URDF), and component specifications from the bill of materials. Load, speed and deflection examples are estimates unless identified as measurements.</p>
         <h4>Complete robot CAD assembly</h4>
         ${assemblyFigure("full", "MicronBot")}
         <p><a href="https://github.com/Jackie-lab-maker/micronbot/tree/main/hardware/urdf/micronbot" target="_blank" rel="noopener noreferrer">MicronBot assembly and URDF</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/tree/main/hardware/urdf/micronbotpro" target="_blank" rel="noopener noreferrer">MicronBot Pro model files</a></p>
+        <h5 class="design-choice">How I divide the motion</h5>
+        <p>If both grippers need to move 50 mm higher, I can raise the crossbar once and keep the same joint angles on both arms. If only one gripper needs to rise, I use that arm. Counting degrees of freedom this way led me to separate shared motion at the base and lift from independent motion at each hand.</p>
         <details class="derivation">
           <summary>Configuration space and robot degrees of freedom</summary>
           <p>The base requires three independent pose coordinates on the floor. The rack-and-pinion carriage contributes one vertical translation. Each follower arm contributes six revolute joint angles and a separate gripper angle, as represented in the URDF. This gives 18 independent configuration coordinates under the ideal kinematic model.</p>
@@ -408,6 +451,8 @@ n &= 3+1+2(6+1)=18
           <p>For each gripper, position takes three coordinates and orientation takes three. The mobile base and lift expand the reachable task space beyond the arm-only workspace.</p>
           <p class="theory-reference">Modern Robotics, §§2.1–2.5, pp. 12–35 · §13.5, pp. 548–552.</p>
         </details>
+        <h5 class="design-choice">Why the shoulder spacing matters</h5>
+        <p>The centers of the two mounting plates are 374.52 mm apart in the robot model. For a target on the centerline, each arm has to reach 187.26 mm inward before I account for forward reach or height. I use the chassis as a common reference so I can check both approaches to the same part, including whether the elbows clear each other.</p>
         <details class="derivation">
           <summary>Coordinate frames, rigid transformations and mobile manipulation</summary>
           <p>The textbook describes a rigid-body pose by a homogeneous transformation. Define <span class="tex">T_{ab}</span> as the pose of frame b expressed in frame a. The rotation <span class="tex">R</span> maps vector directions, while <span class="tex">\mathbf p</span> sets the frame origin.</p>
@@ -436,15 +481,16 @@ T_{we_R}&=T_{wb}(x,y,\psi)\\
           <p class="theory-reference">Modern Robotics, §§3.3.1–3.3.2, pp. 89–104 · §13.5, pp. 548–550.</p>
         </details>
         <h4>Mobile base</h4>
-        <p>Three 127 mm omni wheels, each driven by a 12 V Feetech STS-3215 servo, enable planar movement. The chassis consists of three interlocking printed segments reinforced by frame joiners, epoxy and steel dowel pins. Integrated cable channels carry the servo wiring through the central tower.</p>
-        ${fig("micronbot-shoulder-block-on-tower.jpg", "Shoulder lift block and T-frame installed on the vertical tower.")}
+        <p>The base has three 127 mm omni wheels, each driven by a 12 V Feetech STS-3215. The axle connector transmits torque from the servo, while the axle bearings support the wheel in the printed chassis.</p>
         <div class="parts-pair">
-          <figure><img src="/v2/assets/micronbot-omni-wheel-hardware.jpg" loading="lazy" alt="Ribbed rollers around the wheel beside the axles and bearings"><figcaption>The motor turns the hub. The rollers let the wheel move parallel to its axle.</figcaption></figure>
-          <figure><img src="/v2/assets/micronbot-wheel-servo-id-layout.jpg" loading="lazy" alt="Triangular chassis with wheel servos labeled 8, 9 and 10"><figcaption>The three servo mounts set the wheel directions about 120° apart.</figcaption></figure>
+          <figure><img src="/v2/assets/micronbot-omni-wheel-hardware.jpg" loading="lazy" alt="Ribbed rollers around the wheel beside the axles and bearings"><figcaption>The motor turns the hub. The small rollers let the wheel move parallel to its axle without dragging sideways.</figcaption></figure>
+          <figure><img src="/v2/assets/micronbot-wheel-servo-id-layout.jpg" loading="lazy" alt="Triangular chassis with wheel servos labeled 8, 9 and 10"><figcaption>The three mounts fix the drive directions about 120° apart. The numbers here are servo IDs. The diagram below numbers the wheels separately.</figcaption></figure>
         </div>
-        <p>The 127 mm wheels have a rolling radius <span class="tex">r</span> of 63.5 mm. The three wheel centers in the robot model lie 154.0, 153.0 and 151.8 mm from the origin. The calculations below use a symmetric layout with <span class="tex">L = 153\,\mathrm{mm}</span>.</p>
+        <p>These wheels have a rolling radius <span class="tex">r</span> of 63.5 mm. The three wheel centers in the robot model lie 154.0, 153.0 and 151.8 mm from the origin. The calculations below use a symmetric layout with <span class="tex">L = 153\,\mathrm{mm}</span>.</p>
         <figure><a href="/v2/assets/micronbot-omni-kinematics.webp" target="_blank" rel="noopener noreferrer"><img src="/v2/assets/micronbot-omni-kinematics.webp" class="light" loading="lazy" alt="Top view with positive wheel tangents, body axes and the triangular support area"></a></figure>
 
+        <h5 class="design-choice">Sliding along a workstation</h5>
+        <p>I want to line up with the next position along a bench while keeping both grippers facing it. That takes independent control of two translations and a turn. Each omni wheel drives along one arrow in the diagram and rolls freely across it. At 120° spacing, the three arrows give a full-rank wheel matrix, so I can command a sideways move with zero turn.</p>
         <details class="derivation">
           <summary>Wheel Jacobian, mobility rank and drive torque</summary>
           <p>Section 13.2.1 models an omnidirectional base by projecting each wheel-center velocity onto its motor-driven direction. The rolling constraint uses the body-frame velocity vector <span class="tex">\boldsymbol\nu=(v_x,v_y,\Omega)^\mathsf{T}</span> and signed wheel speeds <span class="tex">\mathbf u=(\omega_1,\omega_2,\omega_3)^\mathsf{T}</span>.</p>
@@ -481,8 +527,10 @@ t_{ix}&t_{iy}&x_it_{iy}-y_it_{ix}
             <span>Wheel 2<strong></strong>rpm</span>
             <span>Wheel 3<strong></strong>rpm</span>
           </div>
-          <p>Positive speeds follow the arrows in the diagram. Set both translations to zero and vary yaw to see all three wheels turn together. These are ideal kinematic demands before motor limits and slip.</p>
+          <p>At the default setting, wheel 2 drives along +x. Wheels 1 and 3 turn backwards at half its speed, so their sideways contributions cancel. Set X and Y to zero and add yaw to see all three turn together. These speeds assume ideal rolling.</p>
         </section>
+        <h5 class="design-choice">What the wheel encoders can tell me</h5>
+        <p>I can estimate a short move between stations from the three wheel rotations. If a roller slips, the encoder still counts the turn and the position estimate drifts. For the final approach, I want a camera view of the fixture so I can check the alignment directly. The same wheel matrix gives me a speed check. If a combined slide and turn exceeds one motor’s limit, scaling all three rates together preserves the intended path.</p>
         <details class="derivation">
           <summary>Wheel odometry and motion limits</summary>
           <p>Each wheel encoder provides a rotation increment. Applying the inverse wheel Jacobian gives a body-frame displacement estimate. Express that motion in the world frame before updating the chassis pose.</p>
@@ -501,8 +549,14 @@ T_{k+1}&=T_k\exp([\mathcal V_b]\Delta t)
           <p>A high-level trajectory must also fit within the wheel speed envelope <span class="tex">|(H\boldsymbol\nu)_i|\leq\omega_{i,\max}</span>. Different combinations of sliding and turning consume different amounts of that envelope. Encoder-only position estimates drift when the effective wheel radius changes or a roller slips, giving the camera system a role in external pose correction.</p>
           <p class="theory-reference">Modern Robotics, §13.2, pp. 515–520 · §13.4, pp. 546–548.</p>
         </details>
-        ${fig("micronbot-tower-base-locking.jpg", "Tower seated in the chassis socket.")}
 
+        ${fig("micronbot-shoulder-block-on-tower.jpg", "The two white mounting plates share a carriage. The teeth down the front of the tower form the rack.")}
+        <h5 class="design-choice">One motor to raise both arms</h5>
+        <p>The lift carries both arms even when only one is holding a part. I size it for that combined load. The printed pinion advances the carriage about 133 mm per revolution in the CAD model. A smaller pinion would need less torque for the same load, but it would also move the arms less per turn. The guide bearings keep the carriage aligned when the arms reach forward.</p>
+        <div class="parts-pair">
+          <figure><img src="/v2/assets/micronbot-lift-gear-on-servo.jpg" loading="lazy" alt="Printed pinion on the lift servo"><figcaption>The 28 teeth set the travel per revolution together with the rack pitch.</figcaption></figure>
+          <figure><img src="/v2/assets/micronbot-shoulder-bearing-install.jpg" loading="lazy" alt="Four track bearings visible on one side of the shoulder block"><figcaption>Four of the eight track bearings. Their spacing helps resist the moment from the extended arms.</figcaption></figure>
+        </div>
         <details class="derivation">
           <summary>Vertical carriage and rack-and-pinion actuation</summary>
           <p>The URDF represents lift motion by a prismatic joint. A single coordinate <span class="tex">h</span> moves both arms vertically. Its screw is a unit translation along the base z-axis.</p>
@@ -518,15 +572,18 @@ F_h&=m_h(g+a_h)+F_f\\
 \tau_p&=\frac{6(9.81+0.20)(0.0212)}{0.70}\\
 &\approx 1.82\,\mathrm{N\cdot m}
 \end{aligned}</div>
-          <p>This explains the high-torque STS-3095 selection and the trade-off between lift speed and available force. The BOM quotes 95 kgf·cm, about 9.32 N·m. That catalog torque alone cannot establish continuous vertical load capacity. A sustained-load assessment depends on motor temperature, rated torque at speed, tooth strength and measured carriage friction. Guide bearings prevent the extended arms' moment from acting solely through the pinion.</p>
+          <p>I use the 1.82 N·m estimate as a first check for the STS-3095 lift servo. The BOM quotes 95 kgf·cm, about 9.32 N·m. That catalog torque alone cannot establish continuous vertical load capacity. A sustained-load assessment depends on motor temperature, rated torque at speed, tooth strength and measured carriage friction. Guide bearings prevent the extended arms' moment from acting solely through the pinion.</p>
           <p class="theory-reference">Modern Robotics, §§2.2.1, 3.3.2–3.3.3, 8.9.1.</p>
         </details>
-        ${fig("micronbot-chassis-joined-frame.jpg", "Joined chassis segments with integrated wheel and cable channels.")}
         ${assemblyFigure("base", "Mobile base")}
+        <p>The center section of the T-frame carries the lift drive. Its left and right ends locate the arms. I keep the Pi and converter in the fixed rear bay so the lift motor only has to move the hardware that travels with the shoulders.</p>
         <figure><a href="/v2/assets/micronbot-base-parts.webp" target="_blank" rel="noopener noreferrer"><img src="/v2/assets/micronbot-base-parts.webp" alt="Mobile base CAD library — all 25 STL part models." class="light" loading="lazy"></a><figcaption>Mobile base CAD library — all 25 STL part models. · click to enlarge</figcaption></figure>
         <details class="cad-catalog"><summary>Mobile base CAD files (25 models)</summary><ul><li>Buck Converter Mount · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_Buck_Converter_Mount.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_Buck_Converter_Mount.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Chassis Bearing Cover · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_Chassis_Bearing_Cover.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_Chassis_Bearing_Cover.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Chassis Frame Joiner · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_Chassis_Frame_Joiner.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_Chassis_Frame_Joiner.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Chassis Locking Wedge · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_Chassis_Locking_Wedge.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_Chassis_Locking_Wedge.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Chassis Segment 1of3 · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_Chassis_Segment_1of3.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_Chassis_Segment_1of3.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Chassis Segment 1of3 PrintOptimized · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_Chassis_Segment_1of3_PrintOptimized.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_Chassis_Segment_1of3_PrintOptimized.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Chassis Wheel Axle Connector · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_Chassis_Wheel_Axle_Connector.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_Chassis_Wheel_Axle_Connector.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Main Assembly Post1 · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_Main_Assembly_Post1.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_Main_Assembly_Post1.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Main Assembly Post2 · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_Main_Assembly_Post2.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_Main_Assembly_Post2.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Main Assembly Post3 · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_Main_Assembly_Post3.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_Main_Assembly_Post3.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Main Monitor Connector · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_Main_Monitor_Connector.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_Main_Monitor_Connector.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>POST4 Mount Adapter · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_POST4_Mount_Adapter.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_POST4_Mount_Adapter.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>POST4 RPi Mount · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_POST4_RPi_Mount.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_POST4_RPi_Mount.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>T Camera Mount · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_T_Camera_Mount.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_T_Camera_Mount.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>T Connector Left · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_T_Connector_Left.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_T_Connector_Left.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>T Connector Middle · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_T_Connector_Middle.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_T_Connector_Middle.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>T Connector Right · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_T_Connector_Right.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_T_Connector_Right.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Top Camera Back Cover · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_Top_Camera_Back_Cover.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_Top_Camera_Back_Cover.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Top Camera Mount · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_Top_Camera_Mount.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_Top_Camera_Mount.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Z Axis Servo Gear · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/OB_Z_Axis_Servo_Gear.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/OB_Z_Axis_Servo_Gear.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Chassis Dowel Pin 12 80 · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/O_Chassis_Dowel_Pin_12_80.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/O_Chassis_Dowel_Pin_12_80.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>Main Assembly Post4 · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/O_Main_Assembly_Post4.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/O_Main_Assembly_Post4.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>POST4 Connector Base · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/O_POST4_Connector_Base.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/O_POST4_Connector_Base.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>T Connector Cross Bar · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/O_T_Connector_Cross_Bar.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/O_T_Connector_Cross_Bar.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>T Connector Dowel Pin 12 25 · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stl/O_T_Connector_Dowel_Pin_12_25.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/mobile_base2/stp/O_T_Connector_Dowel_Pin_12_25.stp" target="_blank" rel="noopener noreferrer">STEP</a></li></ul></details>
         <h4>MicronArm</h4>
-        <p>The AM-ARM200 follower arm has six motion degrees of freedom plus gripper actuation, a documented reach of 52 cm and a nominal payload of 1 kg. Each follower uses seven bus servos, with STS-3095 and STS-3215 actuators, and includes a wrist-mounted camera. Two corresponding leader arms provide the joint-position inputs for teleoperation.</p>
+        <p>Each AM-ARM200 follower has a documented 52 cm reach and a nominal 1 kg payload. Can the arm carry that load at full extension? The answer depends on how far the load sits from each joint axis.</p>
+        ${assemblyFigure("arm", "MicronArm")}
+        <h5 class="design-choice">Locating the contact point</h5>
+        <p>I need to place the contact point between the fingers. The six arm joints set the position and orientation of the fixed jaw, and a seventh servo changes the opening. I use the joint axes from the robot model to locate that jaw first. Changing the finger pads then calls for a new offset to the contact point, while the six joint axes stay the same.</p>
         <details class="derivation">
           <summary>Six-axis arm geometry and forward kinematics</summary>
           <p>Each revolute joint is modeled by a screw axis. At the CAD zero configuration, let <span class="tex">\boldsymbol\omega_i</span> be a unit vector along joint i's positive rotation axis and <span class="tex">\mathbf a_i</span> a point on that axis expressed in the arm base frame. A revolute screw has no pitch along the axis. The skew matrix represents a cross product, <span class="tex">[\boldsymbol\omega]_\times\mathbf a=\boldsymbol\omega\times\mathbf a</span>.</p>
@@ -577,6 +634,9 @@ T_{ae}(\mathbf0)&=M
           <p class="theory-reference">Modern Robotics, §§3.3.2–3.3.3, pp. 97–108 · §§4.1–4.2, pp. 140–158.</p>
         </details>
 
+        ${fig("micronbot-10-bearing-and-spacer.jpg", "The bearing and spacer locate the elbow axis. Any play here changes where the fingers land for the same encoder reading.")}
+        <h5 class="design-choice">Why I leave a bend in the elbow</h5>
+        <p>A point can be within the arm’s listed 52 cm reach and still be awkward to approach. Near full extension, a small move farther along the arm can demand large joint speeds. I can move the base closer or raise the shoulder, then use the Jacobian to check whether the wrist can still move in the insertion direction at the chosen pose.</p>
         <details class="derivation">
           <summary>Jacobian, inverse kinematics and dexterity</summary>
           <p>The Jacobian maps instantaneous joint velocities into the six-dimensional tool twist, with angular components followed by linear components.</p>
@@ -608,6 +668,8 @@ A&=\widetilde J\widetilde J^\mathsf T\\
           <p>The matrix logarithm converts the relative pose into exponential coordinates. The vee operation extracts the six-vector. The pseudoinverse solves the linearized velocity problem in a least-squares sense. The iteration requires a suitable initial pose and can be ill-conditioned near singular configurations. The physical workspace also depends on link clearances and measured joint stops. Arm placement and the ability to reposition the mobile base allow a target to be approached with a bent elbow.</p>
           <p class="theory-reference">Modern Robotics, §§5.1, 5.3–5.4, pp. 178–200 · §§6.2–6.3, pp. 226–234.</p>
         </details>
+        <h5 class="design-choice">Keeping one hand still</h5>
+        <p>Suppose the left gripper holds a part against a fixture while the right rises 20 mm. Raising the carriage alone would pull the left hand off target. I would start with the right arm alone. If I need the lift for reach, the left arm has to cancel that same 20 mm in the world frame. The two rows of the matrix below show exactly which motions the hands share.</p>
         <details class="derivation">
           <summary>Coordinated base, lift and dual-arm Jacobian</summary>
           <p>The end-effector motion of each arm combines wheel-driven chassis motion, the common vertical lift and its own six joint rates. Define <span class="tex">E_b</span> as the embedding that maps the planar body velocity <span class="tex">(v_x,v_y,\Omega)</span> into the six-vector <span class="tex">(0,0,\Omega,v_x,v_y,0)</span>. The lift twist expressed in the base frame is <span class="tex">\mathbf s_h=(0,0,0,0,0,1)^\mathsf{T}</span>.</p>
@@ -627,8 +689,10 @@ J_w^R&J_h^R&0&J_b^R
           <p>This model can coordinate two simultaneous six-dimensional gripper tasks using 16 velocity commands. A solution exists locally only for feasible target twists within the available Jacobian range and hardware limits. The extra base and lift motions help choose working configurations that improve reach while preserving the arm's dexterity. Gripper opening is controlled separately.</p>
           <p class="theory-reference">Modern Robotics, §13.5, pp. 548–552, extended to the common lift and two arms.</p>
         </details>
-        ${fig("micronbot-10-bearing-and-spacer.jpg", "MicronArm joint bearing and spacer.")}
 
+        ${fig("micronbot-30-follower-arm-complete.jpg", "Follow the folded arm from the shoulder at the center to the elbow on the right, then back to the camera and gripper on the left. The shoulder carries all of them.")}
+        <h5 class="design-choice">Which joints carry the load?</h5>
+        <p>For a simple sizing check, a 1 kg load held 0.40 m horizontally from the shoulder pitch axis adds about 3.9 N·m there. At 0.20 m it adds about 2.0 N·m. Each follower has three STS-3095s and four STS-3215s. To establish a working payload, I’d add the torque from the links, gripper and camera, then compare each joint’s total with its continuous torque at the required speed.</p>
         <details class="derivation">
           <summary>Manipulator dynamics and motor sizing</summary>
           <p>A moving arm has link inertias, coupling between joints and gravity loads that vary with configuration. Modern Robotics derives this from the difference between kinetic and potential energy.</p>
@@ -653,6 +717,12 @@ U&=\sum_i m_i g z_i,\qquad \mathcal L=K-U\\
 \boldsymbol\tau&=J^\mathsf T\mathcal F
 \end{aligned}</div>
           <p>The twist and wrench must use the same coordinate frame. The velocity-product terms account for centripetal and Coriolis effects. Gravity, friction and the wrench that the tool applies to its environment add to the required motor torque. Base or lift acceleration introduces additional coupled inertial contributions. The URDF contains geometry and inertial fields. Actual moving masses and centers of mass require verification before the model can predict torque quantitatively.</p>
+          <p>For a stationary arm, consider a 1 kg payload alone about a horizontal pitch axis. With a perpendicular moment arm <span class="tex">d</span> to the line of gravity, I get</p>
+          <div class="formula">\begin{aligned}
+|\tau_p(d)|&=m g d\\
+|\tau_p(0.40\,\mathrm m)|&\approx3.92\,\mathrm{N\cdot m}\\
+|\tau_p(0.20\,\mathrm m)|&\approx1.96\,\mathrm{N\cdot m}
+\end{aligned}</div>
           <p>A rigid body's rotational inertia and mass can be combined in a spatial inertia matrix at its center of mass. Transforming link inertias into a common frame allows Newton–Euler calculations through the chain.</p>
           <p>When link Jacobian <span class="tex">J_{C_i}</span> expresses each link velocity at its own center of mass, summing the links' kinetic energies gives the joint-space mass matrix.</p>
           <div class="formula">M(\boldsymbol\theta)=\sum_i J_{C_i}^\mathsf{T}\mathcal G_{C_i}J_{C_i}</div>
@@ -661,8 +731,10 @@ U&=\sum_i m_i g z_i,\qquad \mathcal L=K-U\\
 K_C&=\tfrac12\mathcal V_C^\mathsf T\mathcal G_C\mathcal V_C
 \end{aligned}</div>
           <p>This model links actuator selection to link construction. Keeping wrist mass low reduces the gravity moment and inertia seen by the elbow and shoulder. For a discrete distal mass, its rotational inertia scales approximately with distance squared, <span class="tex">I=md^2</span>. Increasing reach has a larger dynamic cost when the arms move rapidly.</p>
-          <p class="theory-reference">Modern Robotics, §§8.1–8.4, pp. 272–298 · §8.8, p. 303.</p>
+          <p class="theory-reference">Modern Robotics, §5.2, pp. 190–191 · §§8.1–8.4, pp. 272–298 · §8.8, p. 303.</p>
         </details>
+        <h5 class="design-choice">Why the leader and follower use different gearing</h5>
+        <p>I move the leader by hand, while the follower has to carry its links and a payload. The STS-3215 reduction is 147:1 on the leader and 345:1 on the follower. For identical rotors, the higher ratio would reflect about 5.5 times as much inertia back to the joint. The lower ratio makes the leader easier to accelerate by hand, while the higher ratio multiplies motor torque on the follower.</p>
         <details class="derivation">
           <summary>Servo gearing, speed and electrical heating</summary>
           <p>The wheel specification lists a 345:1 transmission for the STS-3215. In a simplified motor model, gear ratio <span class="tex">G=\omega_m/\omega_o</span> reduces the motor speed delivered to the wheel and multiplies output torque subject to gearbox efficiency.</p>
@@ -677,36 +749,46 @@ V_m&=R_mI_m+L_m\dot I_m+k_e\omega_m
 P_{\mathrm{heat}}&=I_m^2R_m\\
 P_{\mathrm{out}}&=\tau_o\omega_o
 \end{aligned}</div>
+          <p>For the same rotor inertia, the ratio between the two STS-3215 configurations is</p>
+          <div class="formula">\frac{J_{\mathrm{ref,follow}}}{J_{\mathrm{ref,lead}}}
+=\left(\frac{345}{147}\right)^2\approx5.51</div>
           <p>The 45.1 rpm wheel demand for a 0.30 m/s motion along positive chassis x corresponds to about 15,560 rpm at the motor shaft using the documented ratio. Checking whether the selected motor can deliver that speed under load requires its actual torque-speed curve. Starting, braking and gripping loads can cause current peaks. Continuous torque, short-term torque, gearbox limits and supply voltage determine the usable operating envelope.</p>
           <p class="theory-reference">Modern Robotics, §§8.9.1–8.9.5, pp. 305–315.</p>
         </details>
+        <h5 class="design-choice">Choosing where the fingers touch</h5>
+        <p>A vertical pinch relies on friction at both fingers. The optional high-friction pads in the arm guide let the jaws support more weight for the same squeeze. But two ideal point contacts still let the part twist about the line between them. For a long part, I would place the second gripper farther along it so a small force can counter that twisting moment.</p>
         <details class="derivation">
           <summary>Contact wrenches, friction cones and bimanual grasping</summary>
           <p>The gripper converts motor motion into contact forces. In a rigid Coulomb contact model, the normal force must be compressive, and the tangential friction force stays within a cone of half-angle <span class="tex">\alpha_f=\arctan\mu</span>.</p>
           <div class="formula">f_n\ge0,\qquad\|\mathbf f_t\|_2\le\mu f_n</div>
+          <p>With a centered, stationary load and two horizontal, opposing contact normals, the pads share the weight equally. The minimum normal force per jaw in this ideal model follows from the friction bound.</p>
+          <div class="formula">2\mu f_n\ge mg,\qquad f_n\ge\frac{mg}{2\mu}</div>
+          <p>I would need the friction coefficient for the actual pad and part before choosing a squeeze force.</p>
           <p>A contact force applied at offset <span class="tex">\mathbf r_i</span> from the object's reference frame contributes both a force and a moment. For two jaws or two arms, each contribution is transformed to a common object frame before checking equilibrium.</p>
           <div class="formula">\begin{aligned}
 \mathcal F_i&=\begin{bmatrix}\mathbf r_i\times\mathbf f_i\\\mathbf f_i\end{bmatrix}\\
 \sum_i\mathcal F_i+\mathcal F_g&=0
 \end{aligned}</div>
-          <p>Force closure means the feasible contact wrenches can resist an arbitrary external wrench direction within the available force bounds. Two opposing contacts can support a vertical load yet have limited resistance to twisting about the line between contacts. Pad friction, jaw geometry and contact positions therefore matter as much as normal force for stable manipulation.</p>
+          <p>Force closure asks whether the contacts can resist a wrench in any direction. The available grip force limits how large a wrench the hand can actually resist. Two opposing contacts can support a vertical load yet have limited resistance to twisting about the line between contacts. Pad friction, jaw geometry and contact positions therefore matter as much as normal force for stable manipulation.</p>
           <p>For a rigid object held by both arms, each hand pose must agree with the same object pose. This creates a closed-chain constraint.</p>
           <div class="formula">T_{we_L}T_{e_Lo}=T_{we_R}T_{e_Ro}</div>
           <p>The two fixed hand-to-object transforms describe their grasp placements. Relative pose errors can generate internal forces in a rigid two-handed grasp. Coordinated motion and compliance are relevant to avoiding load transfer into the joints or crushing a handled part.</p>
           <p class="theory-reference">Modern Robotics, §§7.1–7.3, pp. 247–261 · §§12.1–12.2, pp. 463–494.</p>
         </details>
-        ${fig("micronbot-30-follower-arm-complete.jpg", "Completed MicronArm follower with wrist camera and gripper.")}
-        ${fig("micronbot-follower-arms-mounted.jpg", "The empty mounting plates on both sides of the T-frame support the two follower arms.")}
-        ${assemblyFigure("arm", "MicronArm")}
         <p><a href="https://github.com/Jackie-lab-maker/micronbot/tree/main/hardware/electromech/micronarm/urdf" target="_blank" rel="noopener noreferrer">MicronArm URDF assembly files</a></p>
+        <p>On the follower, I trace the motion from the J1 base through the shoulder and elbow to the split wrist housing. The housing locates the wrist axes around the cable route. The camera mount and J7 jaw sit at the end of that chain, where a shift in either changes the apparent grasp point.</p>
         <figure><a href="/v2/assets/micronbot-follower-parts.webp" target="_blank" rel="noopener noreferrer"><img src="/v2/assets/micronbot-follower-parts.webp" alt="MicronArm follower CAD library — all 14 STL part models." class="light" loading="lazy"></a><figcaption>MicronArm follower CAD library — all 14 STL part models. · click to enlarge</figcaption></figure>
         <details class="cad-catalog"><summary>Follower arm CAD files (14 models)</summary><ul><li>Camera · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stl/follower/OB_F_Camera.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stp/follower/OB_F_Camera.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>J3 Shoulder · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stl/follower/OB_F_J3_Shoulder.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stp/follower/OB_F_J3_Shoulder.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>J4 Elbow · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stl/follower/OB_F_J4_Elbow.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stp/follower/OB_F_J4_Elbow.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>J56 Bottom · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stl/follower/OB_F_J56_Bottom.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stp/follower/OB_F_J56_Bottom.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>J56 Top · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stl/follower/OB_F_J56_Top.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stp/follower/OB_F_J56_Top.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>J56 Wrist Housing · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stl/follower/OB_F_J56_Wrist_Housing.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stp/follower/OB_F_J56_Wrist_Housing.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>J5 Elbow Wrist Bracket · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stl/follower/OB_F_J5_Elbow_Wrist_Bracket.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stp/follower/OB_F_J5_Elbow_Wrist_Bracket.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>J5 Pin Bearing · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stl/follower/OB_F_J5_Pin_Bearing.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stp/follower/OB_F_J5_Pin_Bearing.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>J5 Pin No Bearing · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stl/follower/OB_F_J5_Pin_No_Bearing.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stp/follower/OB_F_J5_Pin_No_Bearing.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>J7 Gripper · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stl/follower/OB_F_J7_Gripper.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stp/follower/OB_F_J7_Gripper.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>J7 Jaw · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stl/follower/OB_F_J7_Jaw.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stp/follower/OB_F_J7_Jaw.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>WaveShare Mounting Plate · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stl/follower/OB_F_WaveShare_Mounting_Plate.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stp/follower/OB_F_WaveShare_Mounting_Plate.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>J1 Base · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stl/follower/O_F_J1_Base.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stp/follower/O_F_J1_Base.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>J2 Rotation · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stl/follower/O_F_J2_Rotation.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stp/follower/O_F_J2_Rotation.stp" target="_blank" rel="noopener noreferrer">STEP</a></li></ul></details>
+        <p>The leader replaces the follower’s jaws with a handle and trigger. I can turn the handle to set wrist roll and squeeze the trigger to change the jaw opening independently. Before mapping one arm to the other, I’d check the zero position and positive rotation direction of each joint pair.</p>
         <figure><a href="/v2/assets/micronbot-leader-parts.webp" target="_blank" rel="noopener noreferrer"><img src="/v2/assets/micronbot-leader-parts.webp" alt="MicronArm leader CAD library — all 13 STL part models." class="light" loading="lazy"></a><figcaption>MicronArm leader CAD library — all 13 STL part models. · click to enlarge</figcaption></figure>
         <details class="cad-catalog"><summary>Leader arm CAD files (13 models)</summary><ul><li>J1 Base · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stl/leader/O_L_J1_Base.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stp/leader/O_L_J1_Base.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>J2 Rotation · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stl/leader/O_L_J2_Rotation.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stp/leader/O_L_J2_Rotation.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>J3 Shoulder · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stl/leader/O_L_J3_Shoulder.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stp/leader/O_L_J3_Shoulder.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>J4 Elbow · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stl/leader/O_L_J4_Elbow.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stp/leader/O_L_J4_Elbow.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>J56 Bottom · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stl/leader/O_L_J56_Bottom.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stp/leader/O_L_J56_Bottom.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>J56 Wrist Housing · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stl/leader/O_L_J56_Wrist_Housing.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stp/leader/O_L_J56_Wrist_Housing.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>J5 Elbow Wrist Bracket · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stl/leader/O_L_J5_Elbow_Wrist_Bracket.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stp/leader/O_L_J5_Elbow_Wrist_Bracket.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>J5 Pin Bearing · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stl/leader/O_L_J5_Pin_Bearing.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stp/leader/O_L_J5_Pin_Bearing.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>J5 Pin No Bearing · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stl/leader/O_L_J5_Pin_No_Bearing.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stp/leader/O_L_J5_Pin_No_Bearing.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>J7 Handle · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stl/leader/O_L_J7_Handle.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stp/leader/O_L_J7_Handle.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>J7 Trigger · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stl/leader/O_L_J7_Trigger.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stp/leader/O_L_J7_Trigger.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>J7 Wrist Roll · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stl/leader/O_L_J7_Wrist_Roll.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stp/leader/O_L_J7_Wrist_Roll.stp" target="_blank" rel="noopener noreferrer">STEP</a></li><li>WaveShare Mounting Plate · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stl/leader/O_L_WaveShare_Mounting_Plate.stl" target="_blank" rel="noopener noreferrer">STL</a> · <a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/stp/leader/O_L_WaveShare_Mounting_Plate.stp" target="_blank" rel="noopener noreferrer">STEP</a></li></ul></details>
         <h4>Compute, sensing and power</h4>
-        <p>The onboard Raspberry Pi 5 connects to the arm and base servo controllers and USB cameras. The documented sensor configuration includes front, rear and chest cameras plus one camera on each wrist. Two 12 V battery packs separate arm power from compute power, with a 12 V to 5 V buck converter supplying the Pi. Cable sleeves and sufficient slack accommodate vertical shoulder movement.</p>
+        <p>The Raspberry Pi 5 sits on the robot alongside the servo interfaces and USB cameras. The two leader arms connect to a separate workstation, so the operator can guide both arms without carrying the workstation on the mobile base.</p>
         <figure><a href="/v2/assets/micronbot-system-architecture.webp" target="_blank" rel="noopener noreferrer"><img src="/v2/assets/micronbot-system-architecture.webp" alt="Hardware system architecture showing teleoperation, onboard compute, servo buses, vision and power." class="light" loading="lazy"></a><figcaption>Hardware system architecture showing teleoperation, onboard compute, servo buses, vision and power. · click to enlarge</figcaption></figure>
 
+        ${fig("micronbot-follower-arms-mounted.jpg", "The chest camera sits between the two mounting plates. It moves with the crossbar and gives both arms a common view.")}
+        <h5 class="design-choice">Why I mount cameras at three levels</h5>
+        <p>I use the front and rear views to position the chassis. The chest camera rides between the shoulders, so a lift move keeps both arm mounts in the same place relative to that camera. A wrist camera follows the last few centimeters of approach. Its offset from the fixed jaw is the calibration I would recheck after disturbing the bracket.</p>
         <details class="derivation">
           <summary>Camera frames and end-effector calibration</summary>
           <p>Rigid transformations describe how the two wrist cameras move relative to the object and the arm. Let <span class="tex">T_{ec}</span> be the calibrated camera pose relative to the gripper frame. The world pose of each camera is obtained from its gripper pose.</p>
@@ -715,9 +797,11 @@ T_{wc}&=T_{we}T_{ec}\\
 \begin{bmatrix}\mathbf p_c\\1\end{bmatrix}
 &=T_{wc}^{-1}\begin{bmatrix}\mathbf p_w\\1\end{bmatrix}
 \end{aligned}</div>
-          <p>The same transformation chain applies to the chest camera mounted on the moving carriage. Joint encoder offsets, camera mounting tolerances and carriage position affect the camera pose in the world frame.</p>
+          <p>For the chest camera, I stop the chain at the carriage and apply the fixed bracket offset. A 50 mm lift therefore raises the chest camera 50 mm even if the wrists compensate to stay still. Joint encoder offsets, camera mounting tolerances and carriage position affect the camera pose in the world frame.</p>
           <p class="theory-reference">Modern Robotics, §3.3.1, pp. 89–97 · §13.5, pp. 548–550.</p>
         </details>
+        <h5 class="design-choice">From a hand movement to a servo command</h5>
+        <p>The workstation reads the leader joints and the onboard Pi passes targets to the follower servos. Matching joint angles gives me a direct way to teleoperate, but a quick hand movement can ask more of a loaded follower than it can deliver. For a planned move I can double its duration to halve peak speed and quarter peak acceleration, keeping the same joint path.</p>
         <details class="derivation">
           <summary>Actuator feedback and trajectory limits</summary>
           <p>The leader arms provide joint-angle commands, and the follower actuators receive those commands through the host. A basic joint-position feedback model compares a measured angle with a desired angle. For a torque-controlled joint, proportional and derivative terms oppose position and velocity error.</p>
@@ -744,12 +828,18 @@ a(s)(\boldsymbol\theta_f-\boldsymbol\theta_0)
           <p>This principle is relevant for aligning and inserting handled parts. Implementing force or impedance control requires suitable force or torque information and a controller with access to the needed actuation interface.</p>
           <p class="theory-reference">Modern Robotics, §§9.1–9.2, pp. 325–334 · §10.2, pp. 358–364 · §§11.2–11.4 and 11.7, pp. 405–434, 441–445.</p>
         </details>
-        ${fig("micronbot-power-wiring.jpg", "Arm wiring and cable routing around the moving shoulder.", "portrait")}
+        <h5 class="design-choice">Separating arm power from compute power</h5>
+        <p>Holding both arms up takes motor current even at zero speed. The motor model in §8.9 explains why a stationary servo can still heat up, and a sudden acceleration can draw more current. I give the arm servos one 12 V pack and feed the Pi from a second pack through a 5 V converter. This keeps the arm current out of the Pi’s supply path. The lift also needs slack in the cable bundle so the wires never set the travel limit.</p>
+        ${fig("micronbot-power-wiring.jpg", "The cable loop between the tower and crossbar has to accommodate the full lift stroke.", "portrait")}
 
-        ${fig("micronbot-compute-power-rear-bay.jpg", "Rear compartment for compute, power electronics and battery packs.")}
+        ${fig("micronbot-compute-power-rear-bay.jpg", "The Pi sits beside the rear counterweight. Bringing the batteries and electronics behind the tower helps offset the forward moment of the arms.")}
         <h4>Manufacturing and assembly</h4>
-        <p>The mechanical parts are sized for FDM printing on a Bambu P2S-class printer. The print guide specifies four to six wall loops and 15–25% infill, with six walls recommended for load-bearing components. Metal pins and the aluminum crossbar are specified for the final load-bearing structure.</p>
+        <p>I split the chassis into three interlocking prints to fit a Bambu P2S-class build plate. The seam positions matter because each segment carries a wheel. A shift at a seam changes the drive direction used in the wheel calculation. The joiners, epoxy and locating pins keep the wheel mounts aligned around the tower.</p>
 
+        ${fig("micronbot-chassis-joined-frame.jpg", "One repeated segment fits the printer bed. Three joiners tie the segments together and locate the wheel openings around the tower socket.")}
+        ${fig("micronbot-tower-base-locking.jpg", "The tower seats in the central hexagonal socket. The locking wedges hold it against the chassis as both arms reach forward.")}
+        <h5 class="design-choice">Where I use metal in a printed frame</h5>
+        <p>A small rotation at the shoulder shifts everything downstream. At a 400 mm perpendicular reach, just 0.5° of flex would move the jaw about 3.5 mm. That makes the shoulder crossbar and locating pins priorities for stiffness. I follow the print guide’s recommendation for an aluminum crossbar and steel pins. The printed segments integrate the wheel mounts and cable channels.</p>
         <details class="derivation">
           <summary>Joint and link flexibility</summary>
           <p>The rigid-body model assumes that each link's geometry is fixed. Modern Robotics §8.9.5 explains that real robot links and joints have finite stiffness. A flexible transmission can be represented by a torsional spring between the actuator output and joint link. With joint displacement <span class="tex">\delta\theta</span> and stiffness <span class="tex">k</span>, the ideal spring stores energy and produces an opposing torque.</p>
@@ -757,11 +847,17 @@ a(s)(\boldsymbol\theta_f-\boldsymbol\theta_0)
 U_s&=\tfrac12 k(\delta\theta)^2\\
 \tau_s&=-k\delta\theta
 \end{aligned}</div>
-          <p>Printed links and their interfaces introduce compliance and additional dynamic states. Maintaining sufficient stiffness helps the physical arm follow the geometry in the URDF.</p>
-          <p class="theory-reference">Modern Robotics, §8.9.5, pp. 314–315.</p>
+          <p>For a small angular deflection, the linear part of the revolute joint Jacobian gives a tip displacement proportional to the perpendicular distance from the joint axis. Here is the scale of the error for a hypothetical half-degree rotation.</p>
+          <div class="formula">\begin{aligned}
+\|\delta\mathbf p\|&\approx d\,|\delta\theta|\\
+&=400\,\mathrm{mm}\,\frac{0.5\pi}{180}\\
+&\approx3.49\,\mathrm{mm}
+\end{aligned}</div>
+          <p>To check this on the assembled robot, I would hold the same joint commands, add a known load and measure the change in jaw position relative to the chassis.</p>
+          <p class="theory-reference">Modern Robotics, §5.1, pp. 178–190 · §8.9.5, pp. 314–315.</p>
         </details>
 
-        ${fig("micronbot-bambu-studio-plate-layout.jpg", "Bambu Studio build-plate layout for the mobile base components.")}
+        ${fig("micronbot-bambu-studio-plate-layout.jpg", "The print guide calls for four to six walls and 15–25% infill. I use its six-wall recommendation for load-bearing parts.")}
         <h3>Robot learning</h3>
         <h4>System 0</h4>
         <p>Incoming...</p>
@@ -778,6 +874,8 @@ U_s&=\tfrac12 k(\delta\theta)^2\\
           <li><a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/urdf/micronbot/urdf/micronbot.urdf" target="_blank" rel="noopener noreferrer">MicronBot wheel coordinates</a></li>
           <li><a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/urdf/urdf/am-arm200.urdf" target="_blank" rel="noopener noreferrer">MicronArm joint geometry</a></li>
           <li><a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/docs/assembly_guide.md" target="_blank" rel="noopener noreferrer">Assembly sequence and photographs</a></li>
+          <li><a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/electromech/micronarm/hardware_assembly.md" target="_blank" rel="noopener noreferrer">MicronArm assembly, camera mount and optional grip pads</a></li>
+          <li><a href="https://github.com/Jackie-lab-maker/micronbot/blob/main/hardware/docs/print_guide.md" target="_blank" rel="noopener noreferrer">Print settings and structural materials</a></li>
           <li><a href="https://modernrobotics.northwestern.edu/nu-gm-book-resource/13-2-omnidirectional-wheeled-mobile-robots-part-1-of-2/" target="_blank" rel="noopener noreferrer">Modern Robotics · Omnidirectional wheels</a></li>
           <li><a href="https://modernrobotics.northwestern.edu/nu-gm-book-resource/5-2-statics-of-open-chains/" target="_blank" rel="noopener noreferrer">Modern Robotics · Joint torques</a></li>
         </ul>`
@@ -940,8 +1038,9 @@ U_s&=\tfrac12 k(\delta\theta)^2\\
     const showAI = image.getAttribute("src") === cad;
     const source = showAI ? studio : cad;
     const label = showAI ? "AI visualization" : "CAD render";
+    figure.classList.toggle("showing-ai", showAI);
     image.src = source;
-    image.alt = name + " " + label;
+    image.alt = showAI ? name + " " + label : button.dataset.cadAlt;
     image.closest("a").href = source;
     figure.querySelector("figcaption span").textContent = name + " · " + label;
     button.textContent = showAI ? "View CAD render" : "View AI visualization";
