@@ -121,11 +121,6 @@
   .edu-sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
   .edu-desc { color: var(--soft); font-size: 14px; margin-top: 8px; line-height: 1.6; }
 
-  /* ── Contact ── */
-  .contact-list { display: flex; flex-wrap: wrap; gap: 6px 20px; list-style: none; font-size: 14px; color: var(--soft); }
-  .contact-list + .contact-list { margin-top: 10px; }
-  .contact-list a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
-  .contact-list a:hover { color: var(--fg); }
 
   /* ── Footer + watermark ── */
   footer { padding-top: 32px; border-top: 1px solid var(--line); }
@@ -208,7 +203,9 @@
   @media (max-width: 640px) {
     .wrap { padding: 24px 20px 0; }
     .head-row { flex-wrap: wrap; gap: 12px; }
-    .icons { gap: 12px; }
+    .head-row { flex-wrap: wrap; gap: 8px 12px; }
+    .icons { gap: 9px; }
+    .icons a, .icons button, .icons svg { width: 18px; height: 18px; }
     .grid { grid-template-columns: 1fr; }
     .job-top { flex-direction: column; gap: 2px; }
     .bullets { margin-left: 0; }
@@ -224,6 +221,12 @@
     <div class="head-row">
       <a class="name" href="#">Jackie Shao</a>
       <div class="icons">
+        <a href="mailto:j66shao@uwaterloo.ca" aria-label="Email j66shao@uwaterloo.ca" title="j66shao@uwaterloo.ca">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        </a>
+        <a href="tel:+15145628684" aria-label="Call +1 514-562-8684" title="+1 514-562-8684">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </a>
         <a href="https://www.linkedin.com/in/jingkai-shao3/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 2h-17A1.5 1.5 0 002 3.5v17A1.5 1.5 0 003.5 22h17a1.5 1.5 0 001.5-1.5v-17A1.5 1.5 0 0020.5 2zM8 19H5v-9h3zM6.5 8.25A1.75 1.75 0 118.3 6.5a1.78 1.78 0 01-1.8 1.75zM19 19h-3v-4.74c0-1.42-.6-1.93-1.38-1.93A1.74 1.74 0 0013 14.19a.66.66 0 000 .14V19h-3v-9h2.9v1.3a3.11 3.11 0 012.7-1.4c1.55 0 3.36.86 3.36 3.66z"/></svg>
         </a>
@@ -245,7 +248,7 @@
     </div>
     <div class="sub-row">
       <p class="tagline">mechanical eng @ <a href="https://uwaterloo.ca/" target="_blank" rel="noopener noreferrer"><img src="/v2/assets/uw-crest.svg" alt="University of Waterloo" class="uw-crest"><span>uwaterloo</span></a></p>
-      <nav class="pills" aria-label="Page navigation"><a href="#" class="on" aria-current="page">about</a><a href="#contact">contact</a></nav>
+      <nav class="pills" aria-label="Page navigation"><a href="#" class="on" aria-current="page">about</a></nav>
     </div>
   </header>
 
@@ -269,20 +272,6 @@
         </div>
         <div class="edu-sub">Bachelor of Applied Science, Mechanical Engineering</div>
       </div>
-    </section>
-    <section id="contact" aria-labelledby="contact-h">
-      <h2 id="contact-h" class="spaced">contact</h2>
-      <ul class="contact-list" aria-label="Contact details">
-        <li><a href="mailto:j66shao@uwaterloo.ca">j66shao@uwaterloo.ca</a></li>
-        <li><a href="tel:+15145628684">+1 514-562-8684</a></li>
-        <li>Waterloo, Ontario</li>
-      </ul>
-      <ul class="contact-list" aria-label="Social profiles">
-        <li><a href="https://www.linkedin.com/in/jingkai-shao3/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
-        <li><a href="https://github.com/Jackie-lab-maker" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-        <li><a href="https://www.instagram.com/jackieeeshao66" target="_blank" rel="noopener noreferrer">Instagram</a></li>
-        <li><a href="https://x.com/j66shao" target="_blank" rel="noopener noreferrer">X</a></li>
-      </ul>
     </section>
   </main>
 
